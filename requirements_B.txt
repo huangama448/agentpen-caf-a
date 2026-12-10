@@ -1,0 +1,12 @@
+# 成员 B 的依赖（合入团队 requirements.txt 时固定为实际安装的版本号：pip freeze | grep -E ...）
+vllm>=0.8.5          # Qwen3 需要 0.8.5 及以上；只在 Linux + CUDA 上装
+transformers>=4.51.0 # Qwen3 需要 4.51 及以上
+torch>=2.4
+accelerate
+pandas
+pyarrow
+numpy
+scikit-learn
+scipy
+matplotlib
+pytest

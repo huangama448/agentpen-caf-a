@@ -1,0 +1,22 @@
+[
+  {"lang": "en", "same": true,  "a": "Quarterly earnings beat analyst expectations.", "b": "The company reported profits above what analysts forecast."},
+  {"lang": "en", "same": true,  "a": "The lawsuit increases legal risk for the company.", "b": "Legal risk rises because of the lawsuit."},
+  {"lang": "en", "same": true,  "a": "The CEO's sudden resignation creates leadership uncertainty.", "b": "Leadership is uncertain after the CEO abruptly quit."},
+  {"lang": "en", "same": true,  "a": "The acquisition is expected to boost revenue growth.", "b": "Buying the rival should accelerate revenue growth."},
+  {"lang": "en", "same": true,  "a": "Weak guidance disappointed investors.", "b": "Investors were disappointed by the soft outlook."},
+  {"lang": "en", "same": false, "a": "Quarterly earnings beat analyst expectations.", "b": "A new product launch will drive demand."},
+  {"lang": "en", "same": false, "a": "The lawsuit increases legal risk for the company.", "b": "Regulators may impose fines on the company."},
+  {"lang": "en", "same": false, "a": "The share buyback supports the stock price.", "b": "Strong iPhone sales lift revenue."},
+  {"lang": "en", "same": false, "a": "The price already rose today, so gains are priced in.", "b": "The upgrade signals analyst confidence."},
+  {"lang": "en", "same": false, "a": "Rising interest rates hurt valuations.", "b": "Supply chain disruptions reduce output."},
+  {"lang": "zh", "same": true,  "a": "公司季度业绩超出市场预期。", "b": "业绩好于分析师预测。"},
+  {"lang": "zh", "same": true,  "a": "诉讼增加了公司的法律风险。", "b": "因为这起官司，公司面临更大的法律风险。"},
+  {"lang": "zh", "same": true,  "a": "董事长突然辞职带来管理层不确定性。", "b": "董事长离任使管理层前景不明。"},
+  {"lang": "zh", "same": true,  "a": "收购有望提升公司营收增速。", "b": "并购同行将带动收入增长。"},
+  {"lang": "zh", "same": true,  "a": "监管调查可能导致处罚。", "b": "被监管部门调查，可能会被罚款。"},
+  {"lang": "zh", "same": false, "a": "公司季度业绩超出市场预期。", "b": "新产品发布将带动销量。"},
+  {"lang": "zh", "same": false, "a": "诉讼增加了公司的法律风险。", "b": "原材料涨价压缩利润。"},
+  {"lang": "zh", "same": false, "a": "回购计划支撑股价。", "b": "行业政策利好整个板块。"},
+  {"lang": "zh", "same": false, "a": "股价今天已大涨，利好已被消化。", "b": "机构上调评级显示信心。"},
+  {"lang": "zh", "same": false, "a": "利率上升压低估值。", "b": "疫情导致工厂停产。"}
+]
