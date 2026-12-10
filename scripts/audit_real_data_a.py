@@ -69,19 +69,26 @@ def audit_market(market, stats):
     # Verify each sampled title against source text. This is format/provenance QC,
     # not a claim that a person has read and accepted the content.
     titles = pd.read_csv(out / "headline_quality_check_20.csv", keep_default_na=False)
+    prior_quality_path = out / "headline_source_check_20.csv"
+    prior_quality = (pd.read_csv(prior_quality_path, keep_default_na=False).set_index("hid").to_dict("index")
+                     if prior_quality_path.exists() else {})
     quality = []
     for row in titles.itertuples(index=False):
         if market == "US":
             source = raw_root / "news/raw" / f"{row.ticker}.csv"
             frame = read_table(source)
             exact = ((frame.date.str[:10] == row.date) & (frame.title == row.text)).any()
+            company_exact = ((frame.date.str[:10] == row.date) & (frame.title == row.text) & (frame["name"] == row.company)).any()
         else:
             source = raw_root / "news/preprocessed" / row.ticker / row.date
             exact = row.text in ["".join(json.loads(line)["text"]) for line in source.read_text(encoding="utf-8-sig").splitlines() if line.strip()]
-        if not exact:
+            company_exact = row.company == row.ticker
+        if not exact or not company_exact:
             raise AssertionError(f"Title not found verbatim in source: {row.hid}")
+        prior = prior_quality.get(row.hid, {})
         quality.append({**row._asdict(), "source_file": str(source.relative_to(ROOT)),
-                        "exact_source_match": True, "human_signoff": "PENDING", "notes": ""})
+                        "exact_source_match": True, "company_source_match": True,
+                        "human_signoff": prior.get("human_signoff", "PENDING"), "notes": prior.get("notes", "")})
     pd.DataFrame(quality).to_csv(out / "headline_source_check_20.csv", index=False, encoding="utf-8-sig")
     # Full sample price window comparison via saved date audit (no re-selection).
     with (out / "samples_tmp_audit.jsonl").open(encoding="utf-8") as handle:
@@ -109,6 +116,8 @@ def main():
     paths += [ROOT / p for p in ("logs/data_stats.json", "logs/data_download.json",
                                "logs/real_data_verification.json", "logs/cn_ticker_mapping_evidence.json", "logs/cn_news_archive.json",
                                "configs/us_data_policy.json", "docs/cn_ticker_map.json")]
+    if (ROOT / "logs/headline_company_upgrade.json").exists():
+        paths.append(ROOT / "logs/headline_company_upgrade.json")
     write_json(ROOT / "logs/a_prepare_manifest.json", {
         "stage": "real_prepare_not_formal", "git_commit": commit, "git_dirty": bool(dirty),
         "source": json.loads((ROOT / "logs/data_download.json").read_text(encoding="utf-8")),

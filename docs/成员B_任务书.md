@@ -32,4 +32,6 @@
 
 先接收 A 的真实 headlines 并确认 hid 清单；当前标题规模 US 670,123、CN 1,340,717，明显高于方案引用规模。必须以实际行数重做测速/预算，再按全组检查点决定规模，不能擅自沿用预算或降级。优先交 relevance 和 P0。
 
+已按 B 的反馈补充 company：美股来自 raw CSV name，A 股为股票简称；请在提示词中使用该列。原标题 date/split/text/hid 未变，split 严格按标题自身日期；使用 company v2 交接包，并阅读 [字段核对](B_交接字段核对_company_v2.md)。
+
 共同遵守 [接口](interfaces.md)、[项目框架与协作](project_structure.md) 和 [真实数据交接](real_data_handoff.md)。三人确认、人工签认、交叉审查由本人完成，不由脚本代签。

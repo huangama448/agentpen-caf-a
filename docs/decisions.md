@@ -39,3 +39,11 @@
 - 网页核验远端为公开空仓库。终端使用既有代理连接失败，直接连接也失败；会话不允许写入当前 `.git/config`，未成功添加远程或推送。
 - 用户随后明确改为要求提供终端上传代码，不安装 GitHub 插件。本轮准备 `scripts/publish_github.ps1` 和 `configs/github_publish_files.txt`，由用户在自己的终端提交/推送。
 - 依方案保留空 main 初始化提交，完整实现推送 a/data-backbone 后通过 PR 由 B 审查；不直接合并，不邀请未知账号。
+
+## 2026-12-10：按 B 反馈扩展公司名字段
+
+- 用户转达 B 的明确要求：标题表保留 hid/ticker/date/text/split，增加 company；US 取原始新闻 CSV 的 name，CN 取股票简称。按该要求将接口扩展到 v1.1_company，保留原方案原文，最新字段以 docs/interfaces.md 为准。
+- company 不参与清洗去重、排序或编号。已有两市场标题只补充公司名，原五列全量一致，全部 hid 和行顺序保留；原价、样本及审计 JSONL 不重写，逐字节校验值保持一致。
+- 标题 split 必须按其原始 date 划分；样本 split 按目标 T。hids/mask 继续使用真实长度 10 的 Parquet 列表，不能以字符串代替。
+- US 的 BBL/BHP 在源 name 中均为 BHP Group，按源值保留；不要求不同 ticker 的 company 必须不同，唯一标识仍为 hid/ticker。
+- 本次生成新标题哈希和 company v2 数据包；通知 B/C 更新字段读取。C 的纯 text 编码与旧 hid 仍对齐；B 的提示词若从 ticker 代名改为 company，应记录新提示词版本。

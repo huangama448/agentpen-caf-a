@@ -26,7 +26,9 @@ ROOT = Path(__file__).resolve().parents[1]
 LOOKBACK, MAX_HEADLINES = 5, 10
 ORIGINAL_COUNTS = {"US": {"train": 5633, "val": 586, "test": 862},
                    "CN": {"train": 3506, "val": 821, "test": 1040}}
-HEADLINE_SCHEMA = pa.schema([(k, pa.string()) for k in ("hid", "ticker", "date", "text", "split")])
+HEADLINE_CORE_COLUMNS = ["hid", "ticker", "date", "text", "split"]
+# v1.1: append company; preserve the five existing columns and all stable IDs.
+HEADLINE_SCHEMA = pa.schema([(k, pa.string()) for k in (*HEADLINE_CORE_COLUMNS, "company")])
 SAMPLE_SCHEMA = pa.schema([
     ("sid", pa.string()), ("ticker", pa.string()), ("T", pa.string()),
     ("split", pa.string()), ("y", pa.int8()),
@@ -45,6 +47,26 @@ def split_for_date(date: str) -> str | None:
     if "2021-06-01" <= date <= "2021-12-31":
         return "test"
     return None
+
+
+def validate_headlines(headlines: pd.DataFrame, market: str | None = None) -> None:
+    """Check the B/C interface, including ORIGINAL headline-date splits."""
+    if list(headlines) != HEADLINE_SCHEMA.names:
+        raise ValueError(f"Headline columns must be {HEADLINE_SCHEMA.names}")
+    for column in HEADLINE_SCHEMA.names:
+        values = headlines[column]
+        if values.isna().any() or not values.map(lambda v: isinstance(v, str)).all() or values.str.strip().eq("").any():
+            raise ValueError(f"Headline {column} must contain nonempty strings")
+    if headlines.hid.duplicated().any():
+        raise ValueError("Headline hid must be unique")
+    dates = headlines["date"]
+    if not dates.str.fullmatch(r"\d{4}-\d{2}-\d{2}").all() or pd.to_datetime(dates, format="%Y-%m-%d", errors="coerce").isna().any():
+        raise ValueError("Headline date must be a valid YYYY-MM-DD calendar date")
+    expected = dates.map({d: split_for_date(d) for d in dates.unique()})
+    if expected.isna().any() or not headlines["split"].eq(expected).all():
+        raise ValueError("Headline split must follow original headline date, not sample target/mapped trading day")
+    if market == "CN" and not headlines.company.eq(headlines.ticker).all():
+        raise ValueError("CN company must equal the source stock short name (ticker)")
 
 
 def iso_date(value: Any) -> str:
@@ -116,13 +138,13 @@ def clean_headlines(market_root: Path, market: str, excluded_tickers: set[str] |
         for file in files:
             frame = read_table(file)
             frame.columns = [str(c).strip().lower() for c in frame.columns]
-            required = {"date", "title"}
+            required = {"date", "title", "name"}
             if not required.issubset(frame):
-                raise ValueError(f"{file}: expected date/title columns, got {list(frame.columns)}")
+                raise ValueError(f"{file}: expected date/title/name columns, got {list(frame.columns)}")
             for record in frame.to_dict("records"):
                 stats["raw_rows"] += 1
                 ticker = str(record.get("ticker", "") or file.stem).strip()
-                rows.append({"ticker": ticker, "date": record["date"], "text": record["title"]})
+                rows.append({"ticker": ticker, "date": record["date"], "text": record["title"], "company": record["name"]})
     else:
         for ticker, date, content, source_name in cn_news_records(market_root, cn_news_archive):
             for line_number, line in enumerate(content.splitlines(), 1):
@@ -135,7 +157,7 @@ def clean_headlines(market_root: Path, market: str, excluded_tickers: set[str] |
                     if not isinstance(tokens, list) or not all(isinstance(t, str) for t in tokens):
                         raise ValueError("text must be a list of strings")
                     # Preserve every supplied character, including explicit spaces.
-                    rows.append({"ticker": ticker, "date": date, "text": "".join(tokens)})
+                    rows.append({"ticker": ticker, "date": date, "text": "".join(tokens), "company": ticker})
                 except (ValueError, KeyError) as error:
                     raise ValueError(f"{source_name}:{line_number}: {error}") from error
 
@@ -164,13 +186,18 @@ def clean_headlines(market_root: Path, market: str, excluded_tickers: set[str] |
             stats["duplicate"] += 1
             continue
         seen.add(key)
-        cleaned.append({"ticker": row["ticker"], "date": date, "text": text, "split": split})
+        company = row["company"]
+        if not isinstance(company, str) or not company.strip():
+            raise ValueError(f"Missing source company name for {row['ticker']} {date}; do not substitute ticker")
+        cleaned.append({"ticker": row["ticker"], "date": date, "text": text, "split": split, "company": company})
     cleaned.sort(key=lambda x: (x["ticker"], x["date"], x["text"]))
     for index, row in enumerate(cleaned, 1):
         row["hid"] = f"{market}_{index:06d}"
     frame = pd.DataFrame(cleaned, columns=HEADLINE_SCHEMA.names)
+    validate_headlines(frame, market)
     stats["clean_rows"] = len(frame)
     stats["tickers"] = frame.ticker.nunique()
+    stats["company_source"] = "raw news CSV name column" if market == "US" else "source stock short name (ticker)"
     return frame, dict(stats)
 
 
@@ -434,6 +461,7 @@ def main(argv: list[str] | None = None) -> None:
             raise ValueError("CN archive cannot be used for US")
         print(f"[{args.market}] Cleaning real headlines", flush=True)
         headlines, stats["headlines"] = clean_headlines(market_root, args.market, set(policy.get("exclude_news_tickers", [])), args.cn_news_archive)
+        stats["headline_schema_version"] = "1.1_company"
         if args.cn_news_archive:
             stats["news_read_method"] = "local_tar_of_recorded_source_commit"
         print(f"[{args.market}] {len(headlines)} cleaned headlines; loading raw prices", flush=True)
@@ -466,6 +494,7 @@ def main(argv: list[str] | None = None) -> None:
     check_no_leak(pd.read_parquet(out / name), headlines, audit)
     stats["headline_content_sha256"] = hashlib.sha256((out / "headlines.parquet").read_bytes()).hexdigest()
     stats["rules"] = {"date_assignment": "date field/file name; no timezone inference",
+                      "headline_split": "by original headline calendar date, not mapped trading day or sample target",
                       "calendar": "union of observed raw market price dates; missing stock rows cannot be bridged",
                       "label_boundary": "split by T exactly as scheme; cross-boundary labels counted, not purged",
                       "price_requirement": "five features require prior close plus next-day label",

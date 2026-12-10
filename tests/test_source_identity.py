@@ -44,6 +44,7 @@ def test_explicit_exclusions_and_case_aliases(tmp_path):
     news.mkdir(parents=True)
     for ticker in ["C", "SNAP"]:
         pd.DataFrame([{"date": "2020-01-02", "ticker": ticker,
+                       "name": "Snap Inc." if ticker == "SNAP" else "Citigroup Inc.",
                        "title": "Company releases detailed quarterly update"}]).to_csv(news / f"{ticker}.csv", sep="\t", index=False)
     headlines, stats = clean_headlines(tmp_path, "US", {"C"})
     assert headlines.ticker.tolist() == ["SNAP"] and stats["excluded_ticker_rows"] == 1

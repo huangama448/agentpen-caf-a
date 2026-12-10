@@ -30,4 +30,6 @@
 
 先接收 A 的真实 headlines，计算全量真实 GTE：US/CN 各自覆盖完整 hid 集合，1024 维；临时样本只供开发。A 已提供共享注意力、骨干和独立 train_a 适配器，C 的 caf.py/train.py/metrics.py 等尚待本人交付，不以占位代码冒充完成。
 
+标题接口已按 B 反馈升级到 v1.1，在原五列后追加 company。若严格检查旧列数，须接受第六列；原 hid/text/顺序不变，纯 text 的 GTE 对齐不受影响。hids/mask 仍为长度 10 的原生 Parquet 列表。参见 [字段核对](B_交接字段核对_company_v2.md)。
+
 共同遵守 [接口](interfaces.md)、[项目框架与协作](project_structure.md) 和 [真实数据交接](real_data_handoff.md)。三人确认、人工签认、交叉审查由本人完成，不由脚本代签。

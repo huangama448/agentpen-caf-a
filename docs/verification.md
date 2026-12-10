@@ -24,7 +24,11 @@
 
 自动审计包含每市场 20 条逐条源文核对、3 股×5 日独立 Decimal 复算、全部样本标签与五日价格向量比较，和原有日期/股票/标题防泄漏检查。原始人工检查表保留，自动复算另存带 `PENDING` 人工签认字段的材料。
 
-最新完整测试：`python -X utf8 -m pytest -q --junitxml=logs/pytest_real.xml`，结果 **35 passed in 28.19s，0 skipped**。两市场真实产物的泄漏检查均实际执行。另对 30 个项目 Python 源文件逐个执行 `py_compile`，通过；没有递归遍历原始数据目录。`git diff --check` 通过。
+此前完整测试为 35 passed。company v2 最新完整测试：`python -X utf8 -m pytest -q --junitxml=logs/pytest_real.xml`，结果 **41 passed in 37.02s，0 skipped**，新增源公司名、缺失名称拒绝、原标题日期划分和真实十元素列表序列化检查。两市场真实产物的泄漏检查均实际执行；`git diff --check` 通过。
+
+company v2 同时检查了明确标识的 `results/SMOKE_COMPANY_V2` 合成开发目录，US/CN 的临时、正式、B3、B5 四种样本均可通过新接口预检（每市场仅 128 个合成样本，不是正式实验）。真实目录只有 samples_tmp，不伪造 samples.parquet。
+
+原始 2,010,840 条真实标题已补充 company，原五列及 hid 顺序全量一致，全部价格、样本和 JSONL 审计文件的 SHA256 保持不变。US company 从 raw name 重读，CN 为原股票简称；全量 split 规则和公司名无缺失由 prepare 预检检查。证据见 `logs/headline_company_upgrade.json` 和最新 `logs/real_data_verification.json`。
 
 真实审计结果：US 670,123 条标题 / 100,819 临时样本，CN 1,340,717 条标题 / 261,953 临时样本；两市场各 15 条原价 Decimal 复算和 20 条源文抽查均通过。CN 标题规模与方案引用数量不符，不能宣称复现了原文表 7；不影响如实交付当前规则下的准备产物，后续需核对来源版本与成本。
 

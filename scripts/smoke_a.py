@@ -37,6 +37,7 @@ def fixtures(destination: Path):
         if market == "US":
             (raw / "news/raw").mkdir(parents=True, exist_ok=True)
             pd.DataFrame({"date": dates.strftime("%Y-%m-%d"), "ticker": ticker,
+                          "name": "Synthetic Company Inc.",
                           "title": [f"Synthetic company quarterly result event {i}" for i in range(len(dates))]}).to_csv(raw / f"news/raw/{ticker}.csv", sep="\t", index=False)
         else:
             news = raw / f"news/preprocessed/{ticker}"

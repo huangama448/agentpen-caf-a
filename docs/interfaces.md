@@ -1,6 +1,8 @@
-# A/B/C 接口 v1（待三人确认）
+# A/B/C 接口 v1.1（company 扩展，待三人确认）
 
 依据《研究方案_作业版_复杂度感知融合.md》第 12.2 节，保留原字段名。本文是可审查的接口草案，不表示已取得 B/C 确认。
+
+2026-12-10 按 B 的明确反馈，在标题表最后追加 company；原五列、hid、排序和样本引用保留。US company 取原始 news/raw CSV 的 name 字段，缺失时报错，不自动用 ticker 冒充；CN company 为源数据股票简称，与当前中文 ticker 相同。company 用于提示词，不参与标题去重或编号。此次扩展也须通知 C。
 
 ## 磁盘接口
 
@@ -8,13 +10,17 @@
 
 | 文件 | 字段与类型 | 负责人 |
 |---|---|---|
-| `artifacts/{US,CN}/headlines.parquet` | hid、ticker、date、text、split 都为字符串；split 为 train/val/test | A |
+| `artifacts/{US,CN}/headlines.parquet` | hid、ticker、date、text、split、company 都为字符串；split 为 train/val/test | A |
 | `artifacts/{US,CN}/samples.parquet` | sid、ticker、T、split 字符串；y int8；price_feat float32[15]；hids string[10]；day_idx int8[10]；mask int8[10] | A |
 | `artifacts/{US,CN}/complexity.parquet` | hid, relevance, s_hat_P, s_hat_Q, d_hat, p0_up, p0_down, p0_unc, called, q1_up, q1_down, q1_unc, source | B |
 | `artifacts/{US,CN}/emb/gte.npy` | float32 或 float16，形状 [标题数,1024]，训练时转 float32 | C |
 | `artifacts/{US,CN}/emb/hid_index.json` | `{hid: 整数行号}`，完整双射，不能只有局部标题 | C |
 
 price_feat 按时间由早到晚逐天展平，每天依次为收盘、最高、最低相对前收盘变化。mask=1 是真实标题，mask=0 是占位；占位 hid 必须为空串，day_idx=0。sid 固定为 `{market}_{ticker}_{T}`，临时、正式、各数据视图可据此配对。
+
+标题 split 严格按标题自身 date：2018-01-01—2020-12-31 为 train，2021-01-01—2021-05-31 为 val，2021-06-01—2021-12-31 为 test。不要用映射交易日或样本 T 覆盖标题 split；样本 split 则按 T。
+
+样本 hids/mask 为 Parquet 的原生 fixed_size_list，均长 10，不是字符串。pandas/pyarrow 转换时可能表现为 numpy 数组或 Python 列表，语义均为十个元素；可用 pyarrow.to_pylist() 取得 Python 列表。当前准备阶段只有 samples_tmp，正式 samples 要等 B 交相关分，仍使用同一固定长度保存规格。
 
 ## B 的两份早期交接
 
