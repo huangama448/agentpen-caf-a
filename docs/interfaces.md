@@ -23,6 +23,25 @@ price_feat 按时间由早到晚逐天展平，每天依次为收盘、最高、
 
 最终 complexity 的 source 只能为 probe/true；called 为 0/1。called=1 必须有合法独热 Q1；called=0 的 Q1 可以为空，加载时不使用。0 级路线可有按需思考；1 级路线 called 全为 0、方向用 P0，但仍须 B 提供真实探针输出。
 
+## B 对 complexity.parquet 的补充说明（B 提议，待三人确认）
+
+字段名、顺序与上表一致，共 13 列。每条 headline 一行，行数等于 headlines 行数，hid 唯一且集合相同；行顺序不保证，按 hid 合并。
+
+| 列 | 类型 | 取值 | 含义 |
+|---|---|---|---|
+| hid | str | 与 headlines 相同 | 标题 ID |
+| relevance | int | 0–10 | 7.2 相关分；两次解析失败显式记 0 |
+| s_hat_P、s_hat_Q | float | 0–1 | 探针预测：直接回答 / 思考后语义熵为高的概率 |
+| d_hat | float | 0–1 | 探针预测：思考前后方向分歧（JS 散度）为高的概率 |
+| p0_up、p0_down、p0_unc | float | 0–1，行和为 1 | 不思考时首词涨/跌/不确定概率 |
+| called | int | 0/1 | 触发按需思考且成功解析出方向；截断或解析失败的退回 P0，记 0 |
+| q1_up、q1_down、q1_unc | float | 0–1，行和为 1 | called=1 为思考后方向（独热）；called=0 时 B 直接填成 p0_*（比上文“可以为空”更严格，加载方不必区分） |
+| source | str | probe/true | true = 该标题在 7.4 采样子集里，有真实复杂度标签 |
+
+- 除 hid、source 外无空值；两组概率行和误差 ≤ 1e-3。B 的 `complexity/merge.py` 生成时逐项断言上述约束。
+- 使用：c_k = [s_hat_P, s_hat_Q, d_hat, relevance/10]；δ_k = q1_*。s_hat_*、d_hat 一律是探针输出，子集中训练标题为 5 折折外预测，不用真实标签替换；source 仅 3 级降级和分析时使用。called、source 不作为模型输入。
+- 消融 A7（ρ=0）另交 `complexity_rho0.parquet`，字段相同，called 全 0。
+
 ## A 的辅助文件（不改变三份主接口）
 
 - `prices.parquet`：原始复权价格、三维特征、前后交易日、下一日标签及有效标记。

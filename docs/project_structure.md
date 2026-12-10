@@ -7,11 +7,11 @@
 | data/build_dataset.py、loader.py | 标题、复权价格、样本、日期审计与读取 | A，已实现 |
 | models/backbone.py、attention.py | 简化骨干与全组共享手写交叉注意力 | A，已实现，C 复用 |
 | models/baselines.py | B0/B1/B2/B3/B5；B4/B6/B7 由对应成员继续加入 | A 已实现部分不冒充全组全部基线 |
-| llm/ | score_relevance.py、forward_hidden.py、sample_subset.py、think_budget.py、提示词与缓存 | B 待实现；当前 README 是职责说明 |
-| complexity/ | semantic_entropy.py、probe.py、merge.py；真实相关分与 P0 接口 | B 待实现；数据文件不进 Git |
+| llm/ | score_relevance.py、forward_hidden.py、sample_subset.py、think_budget.py、提示词与缓存 | B 已交代码（b/llm-complexity），待 GPU 全量运行 |
+| complexity/ | semantic_entropy.py、probe.py、merge.py；真实相关分与 P0 接口 | B 已交代码（b/llm-complexity）；数据文件不进 Git |
 | models/caf.py | 两部件 CAF、build_model 工厂接口 | C 待实现；缺失时真实通用性脚本报错 |
 | eval/train.py、metrics.py、diagnose.py | 全组统一训练、统计与诊断 | C 待实现 |
-| eval/memory_test.py | 记忆检验 | B 待实现 |
+| eval/memory_test.py | 记忆检验 | B 已交代码 |
 | eval/train_a.py、metrics_a.py | A 独立联调适配器，供 C 对接 | A 已实现；不覆盖 C 的统一入口 |
 | configs/base.yaml、exp/ | 公共配置和全组实验配置 | A 提供初值；C 维护最终统一配置 |
 | scripts/ | A 真实数据准备、基线调度、通用性、检查、上传辅助 | 已实现；run_all.sh 等全组汇总入口由 C 补齐 |
