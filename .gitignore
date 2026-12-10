@@ -6,6 +6,7 @@ data/raw/
 artifacts/
 results/
 logs/
+deliverables/
 *.pt
 *.pth
 *.safetensors
@@ -20,3 +21,5 @@ report/*.aux
 report/*.log
 report/*.out
 report/*.pdf
+/01_AgentPEN_JMLR_2026.pdf
+/研究方案_AgentPEN复杂度感知融合_详细版.md

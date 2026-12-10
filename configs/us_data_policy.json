@@ -1,0 +1,9 @@
+{
+  "market": "US",
+  "decision_date": "2026-12-10",
+  "authorization": "User explicitly selected exclusion of C, DDpA, SPG, WFC; disclose universe difference.",
+  "exclude_news_tickers": ["C", "DDpA", "SPG", "WFC"],
+  "exclude_price_stems": ["C-PJ", "CTA-PB", "SPG-PJ", "WFC-PL"],
+  "price_ticker_map": {"Unp": "UNP", "snap": "SNAP"},
+  "reason": "Do not pair company/common-stock news with differently identified securities. Only case-preserving aliases for UNP and SNAP are joined. Retain 106 of the 110 source news tickers. No external prices downloaded."
+}

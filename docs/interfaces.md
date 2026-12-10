@@ -66,4 +66,4 @@ def build_model(backbone, config):
 
 ## 交接状态
 
-目前没有真实原始数据、B 的分数/P0/复杂度或 C 的 gte/CAF。因此主接口尚未实际交付。交接时记录文件路径、行数、Git commit 和 SHA256；先由本项目 `scripts/check_a_inputs.py` 预检，再由 C 的 `scripts/check_interface.py` 最终验收。
+真实原始数据已到位，A 已推进真实 prepare 产物；最终数量与校验值以 `docs/real_data_handoff.md`、`logs/a_prepare_manifest.json` 为准。US 按用户决定保留 106 只，CN 保留 300 家；B/C 必须以本次 headlines 的完整 hid 集合计算缓存。B 的分数/P0/复杂度和 C 的 gte/CAF 尚未提供，因此尚无正式 samples 或实验成绩。交接包仅本地准备，未声称接收方已验收。先由本项目 `scripts/check_a_inputs.py` 预检，再由 C 的 `scripts/check_interface.py` 最终验收。

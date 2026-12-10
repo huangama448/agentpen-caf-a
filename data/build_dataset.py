@@ -12,6 +12,7 @@ import hashlib
 import json
 import math
 import re
+import tarfile
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -72,7 +73,40 @@ def read_table(path: Path) -> pd.DataFrame:
     raise ValueError(f"Unsupported encoding: {path}")
 
 
-def clean_headlines(market_root: Path, market: str) -> tuple[pd.DataFrame, dict]:
+def cn_news_records(market_root: Path, archive: Path | None = None):
+    """Stream identical source files; a local Git archive avoids small-file I/O."""
+    if archive is not None:
+        with tarfile.open(archive, "r|", bufsize=1024 * 1024) as handle:
+            found = False
+            files_read = 0
+            for member in handle:
+                parts = Path(member.name).parts
+                if not member.isfile() or len(parts) != 5 or parts[:3] != ("CMIN-CN", "news", "preprocessed"):
+                    continue
+                found = True
+                files_read += 1
+                if files_read % 25000 == 0:
+                    print(f"[CN] Read {files_read} source news files", flush=True)
+                payload = handle.extractfile(member)
+                yield parts[3], parts[4], payload.read().decode("utf-8-sig"), member.name
+            if not found:
+                raise FileNotFoundError("No CMIN-CN/news/preprocessed files in archive")
+    else:
+        news_dir = market_root / "news" / "preprocessed"
+        found = False
+        for directory in sorted(news_dir.iterdir()):
+            if not directory.is_dir():
+                continue
+            for file in sorted(directory.iterdir()):
+                if file.is_file():
+                    found = True
+                    yield directory.name, file.stem, file.read_text(encoding="utf-8-sig"), str(file)
+        if not found:
+            raise FileNotFoundError(f"Missing CN preprocessed JSONL: {news_dir}")
+
+
+def clean_headlines(market_root: Path, market: str, excluded_tickers: set[str] | None = None,
+                    cn_news_archive: Path | None = None) -> tuple[pd.DataFrame, dict]:
     rows: list[dict] = []
     stats: Counter = Counter()
     if market == "US":
@@ -90,12 +124,8 @@ def clean_headlines(market_root: Path, market: str) -> tuple[pd.DataFrame, dict]
                 ticker = str(record.get("ticker", "") or file.stem).strip()
                 rows.append({"ticker": ticker, "date": record["date"], "text": record["title"]})
     else:
-        news_dir = market_root / "news" / "preprocessed"
-        files = sorted(p for p in news_dir.glob("*/*") if p.is_file())
-        if not files:
-            raise FileNotFoundError(f"Missing CN preprocessed JSONL: {news_dir}")
-        for file in files:
-            for line_number, line in enumerate(file.read_text(encoding="utf-8-sig").splitlines(), 1):
+        for ticker, date, content, source_name in cn_news_records(market_root, cn_news_archive):
+            for line_number, line in enumerate(content.splitlines(), 1):
                 if not line.strip():
                     continue
                 stats["raw_rows"] += 1
@@ -105,12 +135,15 @@ def clean_headlines(market_root: Path, market: str) -> tuple[pd.DataFrame, dict]
                     if not isinstance(tokens, list) or not all(isinstance(t, str) for t in tokens):
                         raise ValueError("text must be a list of strings")
                     # Preserve every supplied character, including explicit spaces.
-                    rows.append({"ticker": file.parent.name, "date": file.stem, "text": "".join(tokens)})
+                    rows.append({"ticker": ticker, "date": date, "text": "".join(tokens)})
                 except (ValueError, KeyError) as error:
-                    raise ValueError(f"{file}:{line_number}: {error}") from error
+                    raise ValueError(f"{source_name}:{line_number}: {error}") from error
 
     cleaned, seen = [], set()
     for row in rows:
+        if row["ticker"] in (excluded_tickers or set()):
+            stats["excluded_ticker_rows"] += 1
+            continue
         if not row["ticker"]:
             raise ValueError("Empty ticker in raw news")
         try:
@@ -145,13 +178,16 @@ def normalize_column(column: str) -> str:
     return re.sub(r"[\s_]+", "", str(column).lower())
 
 
-def load_prices(market_root: Path, market: str, ticker_map: dict[str, str] | None = None) -> tuple[pd.DataFrame, dict]:
+def load_prices(market_root: Path, market: str, ticker_map: dict[str, str] | None = None,
+                excluded_stems: set[str] | None = None) -> tuple[pd.DataFrame, dict]:
     files = sorted((market_root / "price" / "raw").glob("*.csv"))
     if not files:
         raise FileNotFoundError(f"No raw price CSV files: {market_root / 'price/raw'}")
     ticker_map = ticker_map or {}
     frames, fallback_tickers = [], []
     for file in files:
+        if file.stem in (excluded_stems or set()):
+            continue
         frame = read_table(file)
         frame = frame.rename(columns={c: normalize_column(c) for c in frame.columns})
         if not {"date", "high", "low", "close"}.issubset(frame):
@@ -179,12 +215,13 @@ def load_prices(market_root: Path, market: str, ticker_map: dict[str, str] | Non
         frame["p_high"] = frame.high.where(valid) * coefficient / previous - 1
         frame["p_low"] = frame.low.where(valid) * coefficient / previous - 1
         frame["prev_date"] = frame.date.shift(1)
+        frame["prev_adjclose"] = previous
         frame["next_date"] = frame.date.shift(-1)
         frame["next_adjclose"] = adjusted.shift(-1)
         frame["y"] = np.where(adjusted.notna() & frame.next_adjclose.notna(),
                                (frame.next_adjclose > adjusted).astype(int), -1)
         frame["ticker"] = ticker
-        frames.append(frame[["ticker", "date", "prev_date", "next_date", "close", "high", "low", "adjclose",
+        frames.append(frame[["ticker", "date", "prev_date", "prev_adjclose", "next_date", "close", "high", "low", "adjclose",
                              "next_adjclose", "p_close", "p_high", "p_low", "y", "valid_raw"]])
     merged = pd.concat(frames, ignore_index=True)
     if merged.duplicated(["ticker", "date"]).any():
@@ -380,6 +417,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--relevance", type=Path)
     parser.add_argument("--p0", type=Path)
     parser.add_argument("--ticker-map", type=Path, help="Explicit JSON mapping raw price file stem -> news ticker")
+    parser.add_argument("--data-policy", type=Path, help="Reviewed explicit exclusions and price filename aliases")
+    parser.add_argument("--cn-news-archive", type=Path, help="Optional local tar of the verified clean CMIN source commit (no download)")
     args = parser.parse_args(argv)
     out = args.artifact_root / args.market
     out.mkdir(parents=True, exist_ok=True)
@@ -388,16 +427,29 @@ def main(argv: list[str] | None = None) -> None:
     all_stats = json.loads(stats_path.read_text(encoding="utf-8")) if stats_path.exists() else {}
     stats = all_stats.setdefault(args.market, {})
     if args.stage == "prepare":
-        headlines, stats["headlines"] = clean_headlines(market_root, args.market)
+        policy = json.loads(args.data_policy.read_text(encoding="utf-8")) if args.data_policy else {}
+        if policy and policy.get("market") != args.market:
+            raise ValueError("Data policy market mismatch")
+        if args.cn_news_archive and args.market != "CN":
+            raise ValueError("CN archive cannot be used for US")
+        print(f"[{args.market}] Cleaning real headlines", flush=True)
+        headlines, stats["headlines"] = clean_headlines(market_root, args.market, set(policy.get("exclude_news_tickers", [])), args.cn_news_archive)
+        if args.cn_news_archive:
+            stats["news_read_method"] = "local_tar_of_recorded_source_commit"
+        print(f"[{args.market}] {len(headlines)} cleaned headlines; loading raw prices", flush=True)
         pq.write_table(pa.Table.from_pandas(headlines, schema=HEADLINE_SCHEMA, preserve_index=False), out / "headlines.parquet")
-        mapping = json.loads(args.ticker_map.read_text(encoding="utf-8")) if args.ticker_map else None
-        prices, stats["prices"] = load_prices(market_root, args.market, mapping)
+        mapping = json.loads(args.ticker_map.read_text(encoding="utf-8")) if args.ticker_map else policy.get("price_ticker_map")
+        prices, stats["prices"] = load_prices(market_root, args.market, mapping, set(policy.get("exclude_price_stems", [])))
+        stats["data_policy"] = policy
+        stats["price_ticker_map"] = mapping or {}
         prices.to_parquet(out / "prices.parquet", index=False)
+        print(f"[{args.market}] Building five-day samples", flush=True)
         rows, audit, stats["temporary"] = build_samples(headlines, prices, args.market)
         save_samples(out, "samples_tmp.parquet", rows, audit)
         headlines.sample(min(20, len(headlines)), random_state=2026).to_csv(out / "headline_quality_check_20.csv", index=False, encoding="utf-8-sig")
         selected_tickers = sorted(prices.ticker.unique())[:3]
-        prices.loc[prices.ticker.isin(selected_tickers) & (prices.y >= 0)].groupby("ticker", group_keys=False).head(5).to_csv(out / "price_manual_check_3x5.csv", index=False, encoding="utf-8-sig")
+        finite_features = np.isfinite(prices[["p_close", "p_high", "p_low"]].to_numpy(float)).all(axis=1)
+        prices.loc[prices.ticker.isin(selected_tickers) & (prices.y >= 0) & finite_features].groupby("ticker", group_keys=False).head(5).to_csv(out / "price_manual_check_3x5.csv", index=False, encoding="utf-8-sig")
         name = "samples_tmp.parquet"
     else:
         headlines = pd.read_parquet(out / "headlines.parquet")

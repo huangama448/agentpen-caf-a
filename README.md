@@ -1,20 +1,24 @@
 # agentpen-caf-a
 
+全组三人协作仓库：<https://github.com/huangama448/agentpen-caf-a>。本次交付包括共同框架与 A 已完成的实现，B/C 的实现仍由本人补齐。
+
+新成员先阅读 [作业版完整方案](docs/研究方案_作业版_复杂度感知融合.md)、[项目框架与协作](docs/project_structure.md)、[A 任务书](docs/成员A_任务书.md)、[B 任务书](docs/成员B_任务书.md)、[C 任务书](docs/成员C_任务书.md) 和 [接口](docs/interfaces.md)。
+
 成员 A：数据与骨干。唯一实施依据是 **《研究方案_作业版_复杂度感知融合.md》（2026-12-09 作业版）**，不再按旧详细版执行。变更核对见 `docs/plan_changes.md`。
 
 ## 当前状态
 
 已实现数据清洗、复权价格特征、临时/正式/B3/B5 样本构造、日期审计、共享手写交叉注意力、AgentPEN-Lite、B0/B1/B2/B3/B5、独立训练适配器、US 骨干学习率搜索、CAF@B3 运行适配与配对显著性比较。
 
-**尚无真实 CMIN 原始数据与 B/C 交付，因此没有正式实验成绩，也没有完整交付 headlines/samples。** 合成数据只能用于功能测试，全部保存在明确标识的 `results/SMOKE_A*` 下。C 的 CAF 未提供时，通用性脚本直接报错，不用骨干冒充 CAF。
+真实 CMIN 已由用户放入 `data/raw/CMIN-Dataset`，当前目录写入检查通过。真实准备产物与统计见 `docs/real_data_handoff.md`；正式样本和实验仍等待 B 的相关分/P0 与 C 的 gte/CAF。合成数据仅用于功能测试。C 的 CAF 未提供时，通用性脚本直接报错。
 
-最终本地位置应为：
+当前项目根目录为：
 
 ```text
-D:\Desktop\Grade4\深度学习\在 AgentPEN 上引入语义复杂度的复杂度感知融合\agentpen-caf-a
+D:\Desktop\Grade4\深度学习\在 AgentPEN 上引入语义复杂度的复杂度感知融合
 ```
 
-当前会话该目录不可写，代码在 `第五次作业\student\agentpen-caf-a` 临时制作与验证。交付包可手动解压到最终位置，内部路径按项目根目录解析。
+代码已经位于该目录，内部路径按项目根目录解析，无需再创建一层 `agentpen-caf-a`。
 
 ## 环境与测试
 
@@ -38,7 +42,7 @@ smoke 是**合成原始格式数据**的端到端检查：两个市场 × 五个
 
 ## 第一步：手动下载数据
 
-用户已指定下载/上传由其手动操作。数据源：
+原始数据由成员自行下载或从 A 的数据交接包接收，不随 Git 源码上传。数据源：
 
 - 仓库：<https://github.com/BigRoddy/CMIN-Dataset>
 - ZIP：<https://github.com/BigRoddy/CMIN-Dataset/archive/refs/heads/main.zip>
@@ -69,15 +73,21 @@ python scripts/download_data.py
 ## 第二步：A 独立完成标题、价格、临时样本
 
 ```powershell
-python data/build_dataset.py --market US
-python data/build_dataset.py --market CN
+python scripts/resolve_cn_tickers.py
+python data/build_dataset.py --market US --data-policy configs/us_data_policy.json
+python scripts/prepare_cn_a.py
 python scripts/check_a_inputs.py --phase prepare
 python -m pytest tests/test_no_leak.py -q
+python scripts/audit_real_data_a.py
 ```
 
 输出 `artifacts/{US,CN}/headlines.parquet`、`prices.parquet`、`samples_tmp.parquet`、日期审计和人工核对表；统计进入 `logs/data_stats.json`。
 
-人工要求：每市场抽查 20 条标题；3 只股票各 5 天手算核对价格。程序只生成检查材料，不能替代人工签认。
+人工要求：每市场抽查 20 条标题；3 只股票各 5 天手算核对价格。另生成逐条源文核对及独立 Decimal 价格复算材料，仍须人工签认。
+
+US 经用户确认排除 C、DDpA、SPG、WFC 及不对应的价格序列，保留 106 只；仅将 `Unp`、`snap` 对齐到 UNP、SNAP。CN 的 300 组映射由所有具名价格日期和成交量精确匹配得到，证据见 `logs/cn_ticker_mapping_evidence.json`。预处理价格只用于身份核验，模型特征仍全部从 raw 计算。
+
+`prepare_cn_a.py` 核对本地 Git 提交与来源记录一致后，从该提交的临时 tar 连续读取，避免打开 26 万个小文件；没有联网。此命令明确读取已提交的源快照，不包含对原始新闻的本地修改；无 Git 元数据或需要读取本地修改时，使用下方的普通目录读取命令。
 
 然后把 headlines 交给 B（相关性与 P0）和 C（gte）；接口见 `docs/interfaces.md`。不猜 CN 公司名和价格文件的对应关系，如不一致，先明确映射，再运行：
 
@@ -151,6 +161,13 @@ python scripts/compare_generality_a.py --baseline results/B3_seed0/test_predicti
 - `report/a_sections.tex`：A 章节草稿，无捏造结果。
 - `report/a_slides_outline.md`：A 的四页展示内容草稿，数据数字待真实统计。
 
-## 手动建立 GitHub 仓库
+## 上传到已创建的 GitHub 仓库
 
-创建私有空仓库 `agentpen-caf-a`，不要初始化 README、许可证或 .gitignore。代码不含原始数据、模型权重和大缓存。保留 A 分支，通过 PR 审查合并，见 `docs/github_manual.md`。
+用户已创建 <https://github.com/huangama448/agentpen-caf-a>（2026-12-10 初次检查为公开空仓库）。上传脚本只按 `configs/github_publish_files.txt` 的明确清单提交共享源码、方案、任务书、接口、配置、测试和报告草稿；不提交原始数据、缓存、权重、检查表或数据交接 ZIP。详见 [上传说明](docs/github_manual.md)。
+
+```powershell
+& .\scripts\publish_github.ps1 -DryRun
+& .\scripts\publish_github.ps1
+```
+
+脚本先初始化远端 main，再推送 `a/data-backbone`；不直接合并工作分支，推送后通过 PR 由 B 审查。B/C 的后续实现也各自走成员分支与 PR。
