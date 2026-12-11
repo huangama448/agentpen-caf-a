@@ -1,24 +1,30 @@
-param([string]$Proxy, [switch]$DownloadOnly, [switch]$CheckOnly)
+param([string]$Proxy, [switch]$NoProxy, [switch]$DownloadOnly, [switch]$CheckOnly)
 $ErrorActionPreference = 'Stop'
+if ($NoProxy -and $Proxy) { throw 'Choose either -NoProxy or -Proxy, not both.' }
 $taskRoot = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $taskRoot
 $taskPython = Join-Path $taskRoot '.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $taskPython)) { throw 'Project .venv is missing. Run setup_c_windows.ps1 first.' }
 & $taskPython (Join-Path $PSScriptRoot 'check_torch_windows.py') --phase python
 if ($LASTEXITCODE -ne 0) { throw 'Python version does not match the wheel.' }
-if ($CheckOnly) { return }
 
-if (-not $Proxy) {
+if (-not $NoProxy -and -not $Proxy) {
     $taskSettings = Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue
     if ($taskSettings.ProxyEnable -eq 1 -and $taskSettings.ProxyServer -match '^[a-zA-Z0-9.\-]+:\d+$') {
         $Proxy = 'http://' + $taskSettings.ProxyServer
     }
 }
 $taskProxyArgs = @()
-if ($Proxy) {
+$taskPipProxyArgs = @()
+if ($NoProxy) {
+    $taskProxyArgs = @('--noproxy', '*')
+    Write-Host 'Direct connection: proxy disabled for this operation only.'
+} elseif ($Proxy) {
     $taskProxyArgs = @('--proxy', $Proxy)
+    $taskPipProxyArgs = @('--proxy', $Proxy)
     Write-Host 'Using the configured proxy for this download only.'
 }
+if ($CheckOnly) { return }
 $taskCurl = Join-Path $env:SystemRoot 'System32\curl.exe'
 $taskDownloadDir = Join-Path $taskRoot 'artifacts\install_torch'
 New-Item -ItemType Directory -Path $taskDownloadDir -Force | Out-Null
@@ -67,8 +73,15 @@ if ((Get-FileHash -LiteralPath $taskWheelPath -Algorithm SHA256).Hash -ne $taskE
 }
 Write-Host 'Complete official wheel verified.'
 if ($DownloadOnly) { return }
-& $taskPython -m pip --isolated --disable-pip-version-check install --only-binary=:all: --timeout 120 --resume-retries 0 @taskProxyArgs --index-url https://pypi.org/simple $taskWheelPath
-if ($LASTEXITCODE -ne 0) { throw 'Installation failed. The verified wheel is retained; retry does not download it again.' }
+$taskOldNoProxy = $env:NO_PROXY
+try {
+    if ($NoProxy) { $env:NO_PROXY = '*' }
+    & $taskPython -m pip --isolated --disable-pip-version-check install --only-binary=:all: --timeout 120 --resume-retries 0 @taskPipProxyArgs --index-url https://pypi.org/simple $taskWheelPath
+    if ($LASTEXITCODE -ne 0) { throw 'Installation failed. The verified wheel is retained; retry does not download it again.' }
+} finally {
+    if ($null -eq $taskOldNoProxy) { Remove-Item Env:NO_PROXY -ErrorAction SilentlyContinue }
+    else { $env:NO_PROXY = $taskOldNoProxy }
+}
 & $taskPython (Join-Path $PSScriptRoot 'check_torch_windows.py') --phase cuda
 if ($LASTEXITCODE -ne 0) { throw 'PyTorch installed but GPU execution check failed.' }
 Write-Host 'PyTorch installed and GPU checked.'

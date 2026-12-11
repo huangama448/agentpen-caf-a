@@ -21,6 +21,8 @@ Windows PowerShell 5.1 的原生参数传递会丢失 Python `-c` 内嵌双引�
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install_torch_windows.ps1
 ```
 
+用户选择直连时，加 `-NoProxy`：跳过系统代理读取，curl 显式 `--noproxy '*'`，pip 阶段在当前进程临时使用 `NO_PROXY=*` 后恢复；不会修改系统代理。`-NoProxy -CheckOnly` 已通过 Windows PowerShell 5.1 的本地预检，直连网络的速度与可达性仍以真实下载为准。
+
 安装源只有 PyPI 和 PyTorch 官方 CUDA 12.8 源；PyTorch 2.7.1 安装指令依据 [官方历史版本文档](https://pytorch.org/get-started/previous-versions/)。模型权重来自官方发布者 `thenlper/gte-large` 和 `thenlper/gte-large-zh`，仅加载 safetensors，不运行远程模型代码。
 
 `artifacts/`、`logs/`、`results/` 和 `.venv/` 均不进入 Git。完成前不可将 C-3 或 C-4 的文件产物标为交付。
