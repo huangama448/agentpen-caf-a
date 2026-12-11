@@ -12,13 +12,7 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 import pandas as pd
 from data.contracts import validate_embeddings, validate_headlines
-
-
-def atomic_json(path, value):
-    path = Path(path)
-    temp = path.with_suffix(path.suffix + ".tmp")
-    temp.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.replace(temp, path)
+from scripts.atomic_io import atomic_json
 
 
 def headline_fingerprint(frame):

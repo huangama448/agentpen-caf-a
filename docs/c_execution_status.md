@@ -2,6 +2,8 @@
 
 ## 全量 GTE 启动记录
 
+全量 US 首轮在已提交 119,040 条向量后，进度 JSON 原子替换遇到 Windows PermissionError，任务已记录并停止。现已为 JSON 发布加入有界重试和唯一临时文件；瞬时失败重试，持续拒绝仍抛出并保留旧检查点。新增两项持久化测试，全仓重新运行为 **72 通过**（失败/错误/跳过均为 0）。已启动从 119,040 条断点恢复；是否完成仍以实时 job JSON 为准，不能把 partial 当作最终向量。
+
 两模型下载与官方权重 SHA256 核验已完成，缓存 revision：US 4bef63f39fcc5e2d6b0aae83089f307af4970164，CN 64c364e579de308104a9b2c170ca009502f4f545。CUDA 各 1000 条测速：US 0.8067099 秒，CN 1.1696287 秒，均为 float16 模型推理、float32 均值池化和 L2 归一化。
 
 全量 `scripts/run_gte_offline.py` 已启动，先 US 后 CN；实际日志为 logs/gte_full_foreground.log，实时 manifest 为 logs/gte_full_job.json。任务会自动执行接口验收与文件哈希，最终 status=complete 才算完成。本文此处是启动时快照，下方“权重未缓存”是历史状态，已解除；正式 CAF 样本/复杂度的缺失尚未解除。
