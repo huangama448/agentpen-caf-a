@@ -1,0 +1,10 @@
+# Use the platform-specific PyTorch wheel from requirements.txt.
+numpy==2.1.3
+pandas==2.2.3
+pyarrow==19.0.0
+PyYAML==6.0.2
+scipy==1.15.3
+scikit-learn==1.6.1
+pytest==8.3.4
+transformers==4.51.3
+safetensors==0.5.3

@@ -91,4 +91,9 @@ def build_model(backbone, config):
 
 ## 交接状态
 
+### C 接入说明（2026-12-11）
+
+C 的实现采用上文 B 对 13 列的最新补充契约：`c=[s_hat_P,s_hat_Q,d_hat,relevance/10]`，`delta=q1_*`，called/source 不作为模型输入。读法门控为四维 c；旧方案及旧 A-13 清单中的五维 `[c;called]` 与此不一致，以本次用户转达的最新约定为准。C 已实现 `scripts/check_interface.py`，按 hid 检查精确覆盖、类型、有限性、概率和、called=1 独热及 called=0 的 Q1=P0。此段记录 C 的接入选择，不代替 A/B 的三方签认或真实文件验收。
+
+
 真实原始数据已到位，A 已推进真实 prepare 产物；最终数量与校验值以 `docs/real_data_handoff.md`、`logs/a_prepare_manifest.json` 为准。US 按用户决定保留 106 只，CN 保留 300 家；B/C 必须以本次 headlines 的完整 hid 集合计算缓存。B 的分数/P0/复杂度和 C 的 gte/CAF 尚未提供，因此尚无正式 samples 或实验成绩。交接包仅本地准备，未声称接收方已验收。先由本项目 `scripts/check_a_inputs.py` 预检，再由 C 的 `scripts/check_interface.py` 最终验收。
