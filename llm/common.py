@@ -75,9 +75,9 @@ def git_commit() -> str:
 
 # ---------------------------------------------------------------- 数据
 def load_headlines(market: str) -> pd.DataFrame:
-    """读 A 交付的 headlines.parquet（接口：hid, ticker, date, text, split）。
+    """读 A 交付的 headlines.parquet（接口 v1.1：hid, ticker, date, text, split, company）。
 
-    提示词需要公司名：若 A 额外提供了 company 或 name 列就用它，否则用 ticker 代替。
+    提示词里的公司名用 company（美股 = raw csv 的 name，A 股 = 股票简称）；旧版 v1 没有这一列时退回 ticker。
     """
     df = pd.read_parquet(art_dir(market) / "headlines.parquet")
     miss = {"hid", "ticker", "date", "text", "split"} - set(df.columns)

@@ -32,7 +32,7 @@ def make(market: str, tickers: list[str], tpl: list[str], n: int, seed: int):
         t = tickers[rng.integers(len(tickers))]
         d = days[rng.integers(len(days))]
         rows.append(dict(hid=f"{market}_{i + 1:06d}", ticker=t, date=d.strftime("%Y-%m-%d"),
-                         text=tpl[rng.integers(len(tpl))].format(c=t) + f" #{i}", split=split_of(d)))
+                         text=tpl[rng.integers(len(tpl))].format(c=t) + f" #{i}", split=split_of(d), company=f"{t} Inc." if market.endswith("US") else t))
     hl = pd.DataFrame(rows)
     hl.to_parquet(art_dir(market) / "headlines.parquet", index=False)
 

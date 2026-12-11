@@ -75,7 +75,7 @@ logs/cost/main/*.json                             每一步的 token、耗时、
 
 ## 4. 需要 A 配合
 
-- `headlines.parquet` 最好**多带一列 `company`**（美股取 raw csv 的 `name` 列）。提示词里要写公司名，没有这一列时用 ticker 代替。
+- `headlines.parquet` 用 A 的 **company v2 数据包**（接口 v1.1，多一列 `company`：美股取 raw csv 的 `name`，A 股为股票简称）。提示词里的公司名用 `company`，股票标识用 `ticker`。旧版 v1 没有这一列时代码退回 ticker；B 还没用旧版生成过任何输出，所以只有一个提示词版本。
 - 划分 `split` 按标题日期划；`samples.parquet` 的 `hids` 和 `mask` 存成长度 10 的列表。
 
 ## 5. 和方案的细微差异（报告/decisions.md 里写明）
