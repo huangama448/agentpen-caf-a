@@ -2,6 +2,18 @@
 
 ## 本次数据已接收；下一步是真实运行
 
+最新环境状态：`scripts/check_torch_windows.py --phase cuda` 已实际通过，torch `2.7.1+cu128`，RTX 5060 Laptop，GPU 张量运算通过。依赖安装阻塞已解除。
+
+工具环境中的真实检查被自动审批中止，即使 `scripts/check_c_offline.py` 已设置 Python socket/DNS 审计拦截、HF 离线和遥测关闭，仍检测到未知来源的 Visual Studio 遥测连接；没有继续重复该检查。GTE 首次取权重时，连接 Hugging Face 又被操作系统拒绝（WinError 10013），已停止重试。未完成的数据检查、随机表与编码不能计为成功。
+
+普通 PowerShell 的统一启动入口（用户选择直连）：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run_c_stage1_windows.ps1 -NoProxy
+```
+
+它在普通终端启动独立项目 Python，先跑禁止 Python 网络/DNS 的本地检查，再从官方发布者下载权重并编码；不依赖工具环境的网络权限。不修改系统代理，退出时恢复临时环境变量；日志自动保存在 `logs/c_stage1_时间.log`。`-ChecksOnly` 只做检查，`-BenchmarkOnly` 检查后只测速。当前 `scripts/run_c_stage1_windows.ps1` 仅完成 PowerShell 语法检查，没有声称此完整流程已经跑完。
+
 已收到 `A_prepare_US_company_v2(1).zip` 和 `A_prepare_CN_company_v2(1).zip`。通过 `scripts/receive_a_prepare.py` 核验每包全部 23 个清单文件，只接收 artifacts 中的数据，不覆盖仓库代码、文档或 hid。具体记录见 `docs/c_data_receipt.md`。
 
 本机检测到 RTX 5060 Laptop 8GB，但原有 torch 为 CPU 版，且缺 PyArrow/Transformers。为避免混用其他作业环境，准备了项目独立 `.venv` 的安装脚本；此脚本尚需在普通 PowerShell 执行，不能把“准备好脚本”计作“依赖已装好”。
