@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from llm.common import (DEFAULT_MODEL, SEED, CostLog, handoff, lang_of, llm_dir, load_headlines, maybe_limit,  # noqa: E402
+from llm.common import (DEFAULT_MODEL, SEED, CostLog, dtype_kw, handoff, lang_of, llm_dir, load_headlines, maybe_limit,  # noqa: E402
                         pick_device, set_seed, stable_hash)
 from llm.prompts import DIR_PREFIX, DIR_USER, DIRS  # noqa: E402
 from llm.tokenizer_check import candidate_ids  # noqa: E402
@@ -69,7 +69,7 @@ def main():
         tok.padding_side = "left"
         dev = pick_device()
         model = AutoModelForCausalLM.from_pretrained(
-            a.model, torch_dtype=torch.float32 if dev == "cpu" else torch.bfloat16).to(dev).eval()
+            a.model, **dtype_kw(torch.float32 if dev == "cpu" else torch.bfloat16)).to(dev).eval()
     layers = sorted({N // 2, 3 * N // 4, N - 2}) if a.layers == "auto" else [int(x) for x in a.layers.split(",")]
 
     meta_p = out / "hidden_meta.json"

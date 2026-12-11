@@ -89,6 +89,13 @@ def load_headlines(market: str) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
+def dtype_kw(dtype) -> dict:
+    """transformers 4.56 起 from_pretrained 的 torch_dtype 改名为 dtype（5.x 对旧名报弃用警告）。"""
+    import transformers
+    major, minor = (int(x) for x in transformers.__version__.split(".")[:2])
+    return {"dtype": dtype} if (major, minor) >= (4, 56) else {"torch_dtype": dtype}
+
+
 def handoff(df: pd.DataFrame, market: str, name: str, tag: str, limit) -> None:
     """早期交接给 A 的副本：complexity/{M}_{name}.parquet（docs/interfaces.md「B 的两份早期交接」）。
     只在正式全量运行（tag=main、不限条数）时写，测速和调试不会覆盖。"""
@@ -215,7 +222,7 @@ class Backend:
             self.device = pick_device()
             self.tok.padding_side = "left"
             self.model = AutoModelForCausalLM.from_pretrained(
-                model, torch_dtype=torch.float32 if self.device == "cpu" else torch.bfloat16).to(self.device).eval()
+                model, **dtype_kw(torch.float32 if self.device == "cpu" else torch.bfloat16)).to(self.device).eval()
             eos = self.model.generation_config.eos_token_id
             self.eos_ids = set(eos if isinstance(eos, list) else [eos])
         else:

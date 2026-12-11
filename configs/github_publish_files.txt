@@ -16,6 +16,7 @@ docs/a_status.md
 docs/ai_usage.md
 docs/artifacts.md
 docs/caf_review_checklist.md
+docs/checkpoint1.md
 docs/cn_ticker_map.json
 docs/decisions.md
 docs/experiment_log.md
@@ -70,6 +71,7 @@ llm/__init__.py
 llm/common.py
 llm/prompts.py
 llm/tokenizer_check.py
+llm/env_check.py
 llm/show_prompts.py
 llm/score_relevance.py
 llm/forward_hidden.py
