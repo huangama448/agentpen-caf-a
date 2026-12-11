@@ -20,6 +20,14 @@
 
 包已按项目相对路径保存，接收方从项目根目录解压，保留 artifacts/ 与 results/ 的层次。包内及外部清单记录文件大小、SHA256、标题指纹、模型 revision、1024 维和 float16 类型。上传/下载后先核对 ZIP 的 SHA256，再解压。
 
+把三个 ZIP 放到准备用于实验的项目根目录后，可用标准 Python 解压（无需另装解压库）：
+
+```bash
+python -m zipfile -e C_US_embeddings.zip .
+python -m zipfile -e C_CN_embeddings.zip .
+python -m zipfile -e C_random_complexity.zip .
+```
+
 ## 接收验收
 
 在安装依赖的 Python 环境中，从项目根目录运行：

@@ -1,5 +1,9 @@
 # C 实际执行状态
 
+## 最终 C-1 至 C-4 验收
+
+两市场全量 GTE 已于北京时间 2026-12-12 00:43:43 完成且自动验收通过，完整 gte.npy 与 hid_index.json 均存在；job status=complete，各市场 complete_and_validated。US 670123×1024、CN 1340717×1024，float16。C-1 至 C-4 全部完成；下方旧进度、停止及缺权重描述为历史，不表示当前仍有这些阻塞。最新交接用 docs/c_handoff_ready.md 和 docs/c_delivery_manifest.json。正式预测实验尚未运行。
+
 ## 全量 GTE 启动记录
 
 全量 US 首轮在已提交 119,040 条向量后，进度 JSON 原子替换遇到 Windows PermissionError，任务已记录并停止。现已为 JSON 发布加入有界重试和唯一临时文件；瞬时失败重试，持续拒绝仍抛出并保留旧检查点。新增两项持久化测试，全仓重新运行为 **72 通过**（失败/错误/跳过均为 0）。已启动从 119,040 条断点恢复；是否完成仍以实时 job JSON 为准，不能把 partial 当作最终向量。

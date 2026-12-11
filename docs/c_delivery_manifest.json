@@ -1,0 +1,113 @@
+{
+  "created_utc": "2026-12-11T17:19:25.432056+00:00",
+  "code_branch": "c/caf",
+  "packaging_code_commit": "77a5115523d73aac1539ea3dc48c3b2dee87c930",
+  "encoder_code_commit": "6331b7acd905601f3de21bf418eae115dabbf806",
+  "tasks": {
+    "C-1": "code_and_smoke_complete",
+    "C-2": "complete",
+    "C-3": "complete",
+    "C-4": "complete"
+  },
+  "formal_prediction_results": false,
+  "packages": [
+    {
+      "file": "deliverables/c_stage1/C_US_embeddings.zip",
+      "bytes": 1256475866,
+      "sha256": "2b4a4384cad74a1e3d1f655375c38ea98f66b346176476763a2be8a3bcb9abbe",
+      "verified_members": 3,
+      "details": {
+        "market": "US",
+        "kind": "full_GTE_embeddings",
+        "synthetic_only": false,
+        "identity": {
+          "model": "thenlper/gte-large",
+          "requested_revision": "main",
+          "resolved_revision": "4bef63f39fcc5e2d6b0aae83089f307af4970164",
+          "pooling": "attention-mask mean pooling then L2",
+          "max_length": 512,
+          "torch_version": "2.7.1+cu128",
+          "model_dtype": "float16",
+          "headline_hid_text_sha256": "a8fd260225d3c307398d8e0204363cc1214be49e9283dc35953c08019b1fb9a1",
+          "rows": 670123,
+          "dimension": 1024,
+          "dtype": "float16"
+        },
+        "encoder_code_commit": "6331b7acd905601f3de21bf418eae115dabbf806"
+      }
+    },
+    {
+      "file": "deliverables/c_stage1/C_CN_embeddings.zip",
+      "bytes": 2544800204,
+      "sha256": "3fd6a5d982c25fc74fab72cb10dc75700b4181b31f718f461b7ffdf064d68828",
+      "verified_members": 3,
+      "details": {
+        "market": "CN",
+        "kind": "full_GTE_embeddings",
+        "synthetic_only": false,
+        "identity": {
+          "model": "thenlper/gte-large-zh",
+          "requested_revision": "main",
+          "resolved_revision": "64c364e579de308104a9b2c170ca009502f4f545",
+          "pooling": "attention-mask mean pooling then L2",
+          "max_length": 512,
+          "torch_version": "2.7.1+cu128",
+          "model_dtype": "float16",
+          "headline_hid_text_sha256": "805a002684e46ef0cb7bf43923c768564508777e22283de24ec19acc0130e866",
+          "rows": 1340717,
+          "dimension": 1024,
+          "dtype": "float16"
+        },
+        "encoder_code_commit": "6331b7acd905601f3de21bf418eae115dabbf806"
+      }
+    },
+    {
+      "file": "deliverables/c_stage1/C_random_complexity.zip",
+      "bytes": 84185419,
+      "sha256": "4609561da3f23fb25e596f6efeed02e4d26e217487c2ba47426236b95fd4a1ce",
+      "verified_members": 4,
+      "details": {
+        "kind": "C-4 integration fixtures",
+        "synthetic_only": true,
+        "seed": 2026,
+        "use": "integration only; never replace B's real complexity"
+      }
+    }
+  ],
+  "artifacts": {
+    "US": [
+      {
+        "path": "artifacts/US/emb/gte.npy",
+        "bytes": 1372412032,
+        "sha256": "14c7556e9611996510f28662b417743d6a6c6516cc35ef990a064adbcaa4458d"
+      },
+      {
+        "path": "artifacts/US/emb/hid_index.json",
+        "bytes": 15971845,
+        "sha256": "025cb9c9e97c22999f7eed0162583533542fc02be5fd83421b2e30e985c76bae"
+      },
+      {
+        "path": "artifacts/US/emb/gte_meta.json",
+        "bytes": 579,
+        "sha256": "1ce8d009e8cf113f87284221b4e19a812ad30794d5f37f7bff43bd997ace92c6"
+      }
+    ],
+    "CN": [
+      {
+        "path": "artifacts/CN/emb/gte.npy",
+        "bytes": 2745788544,
+        "sha256": "5e8bf42b31aeca8db5929e29ddf7a8785a5007e6a10bd2fc90007afcb333111b"
+      },
+      {
+        "path": "artifacts/CN/emb/hid_index.json",
+        "bytes": 32747536,
+        "sha256": "b087e9b5f8ada6d34afde10dd0cf4b661fa88b6d87171e705460656f3cebdb7a"
+      },
+      {
+        "path": "artifacts/CN/emb/gte_meta.json",
+        "bytes": 585,
+        "sha256": "2e303f133b21d5447025543a1e7afbbfeda4931b4f361be5b8d89d1560fa99f0"
+      }
+    ]
+  }
+}
