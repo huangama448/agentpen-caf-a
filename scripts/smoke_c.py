@@ -55,22 +55,28 @@ def write_fixture(directory, market="US", parquet=True):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work-dir", type=Path, default=ROOT / "results/SMOKE_C")
+    parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+    parser.add_argument("--models", nargs="+", choices=["b2", "b6", "b7", "caf", "caf_b3", "a6", "a7_rho0"],
+                        default=["b2", "b6", "b7", "caf", "caf_b3", "a6", "a7_rho0"])
     args = parser.parse_args()
     import torch
     from eval.train import load_config, run, write_json
     torch.set_num_threads(1)
+    if args.device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA requested but unavailable")
     runs = []
     for market in ("US", "CN"):
         directory = args.work_dir / "artifacts" / market
         write_fixture(directory, market)
-        for name in ("b2", "b6", "b7", "caf", "caf_b3", "a6", "a7_rho0"):
+        for name in args.models:
             config = load_config(ROOT / f"configs/exp/{name}.yaml")
             config.update(market=market, artifact_root=str((args.work_dir / "artifacts").resolve()),
                           output_root=str((args.work_dir / "runs").resolve()), epochs=1, patience=1,
-                          batch_size=8, device="cpu")
+                          batch_size=8, device=args.device)
             folder = run(config, validation_only=True, smoke=True)
             runs.append({"market": market, "model": name, "folder": str(folder)})
-    write_json(args.work_dir / "verification.json", {"synthetic_only": True, "formal_results": False, "runs": runs})
+    write_json(args.work_dir / "verification.json", {"synthetic_only": True, "formal_results": False,
+                                                      "device": args.device, "runs": runs})
 
 
 if __name__ == "__main__":

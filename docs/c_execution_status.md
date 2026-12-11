@@ -1,5 +1,20 @@
 # C 实际执行状态
 
+## 最新验收（更新下方历史状态）
+
+用户已明确授权继续检查和编码，随后实际完成：两市场真实接口检查、随机复杂度 Parquet 写入和回读、全仓 70 项 pytest（失败/错误/跳过均为 0）、14 次 CPU 合成 Parquet 冒烟、B2/CAF × 两市场共 4 次 CUDA 合成训练。
+
+| 市场 | 标题 | 临时样本 | 随机表字节数 | 随机表 SHA256 |
+|---|---:|---:|---:|---|
+| US | 670123 | 100819 | 33486836 | b06de7de416c66b9ae09e53786e006f7cd59da17ac4429e6515e0eff15686531 |
+| CN | 1340717 | 261953 | 66982300 | 1caa8558ddbaa3e807827878a07692cd2105ca4544a5986b3f30e773eefc9475 |
+
+随机表在 results/RANDOM_C/{US,CN}/complexity.parquet，同目录 SYNTHETIC_ONLY.json 必须保留。不能替代 B 的真实复杂度。上述合成训练只验证执行链路，不报告正式成绩；微型一轮训练的退化预警不能解释为正式模型效果。
+
+当前阻塞只剩 GTE 权重下载及后续正式输入。工具访问 Hugging Face 被系统拒绝，已准备 scripts/download_gte_models.py 供普通终端只下载官方权重，不读取新闻；完成后再离线编码。C-3 未交付，C-7 的真实数据多种子比较、正式实验和显著性未运行。
+
+证据为 logs/c_stage1_checks.json、logs/c_pytest.xml、logs/c_offline_checks.log、results/SMOKE_C_REAL_PARQUET/verification.json 和 results/SMOKE_C_CUDA/verification.json。下方审批失败是首次尝试的历史记录，本地检查现已成功；GTE 下载失败日志仍不是测速成绩。
+
 ## 已完成
 
 - 两市场 A company v2 包的 23 项清单校验与数据接收。

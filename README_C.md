@@ -2,6 +2,16 @@
 
 ## 本次数据已接收；下一步是真实运行
 
+最新验收：用户明确授权继续后，两市场标题与临时样本检查、两份全量随机复杂度 Parquet 写入及回读通过；全仓 pytest **70 通过、0 失败、0 跳过**；双市场 14 次 CPU 合成 Parquet 冒烟和 B2/CAF 共 4 次 CUDA 合成训练通过。当前 GTE 权重未缓存，不把合成训练当成正式成绩。当前状态见 `docs/c_execution_status.md`，下方旧审批失败描述为历史记录。
+
+工具访问 Hugging Face 被系统拒绝，需要在普通终端先下载权重（此命令不读取新闻）：
+
+```powershell
+& '.\.venv\Scripts\python.exe' -X utf8 '.\scripts\download_gte_models.py' --no-proxy
+```
+
+两模型缓存完成后，编码脚本可加 `--local-files-only` 在本机 GPU 运行。
+
 最新环境状态：`scripts/check_torch_windows.py --phase cuda` 已实际通过，torch `2.7.1+cu128`，RTX 5060 Laptop，GPU 张量运算通过。依赖安装阻塞已解除。
 
 工具环境中的真实检查被自动审批中止，即使 `scripts/check_c_offline.py` 已设置 Python socket/DNS 审计拦截、HF 离线和遥测关闭，仍检测到未知来源的 Visual Studio 遥测连接；没有继续重复该检查。GTE 首次取权重时，连接 Hugging Face 又被操作系统拒绝（WinError 10013），已停止重试。未完成的数据检查、随机表与编码不能计为成功。

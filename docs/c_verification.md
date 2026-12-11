@@ -1,5 +1,18 @@
 # C 实现验证记录（2026-12-11）
 
+## 后续真实接口与 CUDA 验收
+
+项目独立环境：Python 3.12.16、torch 2.7.1+cu128、NumPy 2.1.3、pandas 2.2.3、PyArrow 19.0.0。
+
+- 两市场真实标题、日期划分、hid、临时样本的列表/股票/日期/掩码检查通过。US 670,123 条标题、100,819 个临时样本；CN 1,340,717 条标题、261,953 个临时样本。
+- C-4 随机复杂度实际写为 Parquet 并回读，通过严格 13 列及完整 hid 集合校验；位于 results/RANDOM_C/{US,CN}/，带 SYNTHETIC_ONLY 标记。
+- 全仓 pytest：70 通过，失败/错误/跳过均为 0，21.397 秒，见 logs/c_pytest.xml。包含先前 20 项，不简单累加。
+- 双市场 B2/B6/B7/CAF/CAF@B3/A6/A7 共 14 次 CPU 合成训练，真实 Parquet I/O 通过，见 results/SMOKE_C_REAL_PARQUET/verification.json。
+- B2/CAF × US/CN 共 4 次 CUDA 合成训练通过，执行优化、checkpoint 和预测导出，见 results/SMOKE_C_CUDA/verification.json。微型数据只跑一轮，出现退化预警；只证明链路执行，不评价效果。
+- 尚无真实 GTE、正式 CAF 主表或显著性结论；C-7 的真实数据多种子比较仍未完成。
+
+首次执行被自动审批中止，用户随后明确授权继续，本次离线检查才执行完成。以下“尚未执行 Parquet”为早期验证状态，由本节更新。
+
 基于 B 提交 `e8b24ecfe41a45b7ca1b5976a23ea889d3685d33`，在本地 `c/caf` 上验证。以下只覆盖 C 的新增实现，不表示 A/B 全仓测试或正式实验已通过。
 
 ## 执行结果
