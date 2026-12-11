@@ -83,6 +83,8 @@ python scripts/audit_real_data_a.py
 
 输出 `artifacts/{US,CN}/headlines.parquet`、`prices.parquet`、`samples_tmp.parquet`、日期审计和人工核对表；统计进入 `logs/data_stats.json`。
 
+标题接口 v1.1 为 `hid,ticker,date,text,split,company`。US company 保留 raw CSV 的 name，CN 为股票简称；标题 split 按标题自身日期划分。样本 hids/mask 使用长度 10 的原生 Parquet 列表。B 的字段反馈与新包说明见 [company v2 交接](docs/B_交接字段核对_company_v2.md)。已有旧五列真实产物可运行 `python scripts/upgrade_headlines_company_a.py` 补充公司名，脚本先核对原五列和 hid 完全一致，再更新标题，保留旧版备份，不重建价格或样本。
+
 人工要求：每市场抽查 20 条标题；3 只股票各 5 天手算核对价格。另生成逐条源文核对及独立 Decimal 价格复算材料，仍须人工签认。
 
 US 经用户确认排除 C、DDpA、SPG、WFC 及不对应的价格序列，保留 106 只；仅将 `Unp`、`snap` 对齐到 UNP、SNAP。CN 的 300 组映射由所有具名价格日期和成交量精确匹配得到，证据见 `logs/cn_ticker_mapping_evidence.json`。预处理价格只用于身份核验，模型特征仍全部从 raw 计算。

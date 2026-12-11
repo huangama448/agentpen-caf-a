@@ -28,5 +28,5 @@ def headline_frame(price_frame):
     for index, date in enumerate(price_frame.date):
         split = "train" if date <= "2020-12-31" else "val"
         rows.append({"hid": f"US_{index+1:06d}", "ticker": "AAPL", "date": date,
-                     "text": f"Company reports quarterly results number {index}", "split": split})
+                     "text": f"Company reports quarterly results number {index}", "split": split, "company": "Apple Inc."})
     return pd.DataFrame(rows)

@@ -11,6 +11,7 @@ data/__init__.py
 data/build_dataset.py
 data/loader.py
 docs/CMIN_LICENSE.txt
+docs/B_交接字段核对_company_v2.md
 docs/a_status.md
 docs/ai_usage.md
 docs/artifacts.md
@@ -54,10 +55,12 @@ scripts/resolve_cn_tickers.py
 scripts/run_a.py
 scripts/run_generality_a.py
 scripts/smoke_a.py
+scripts/upgrade_headlines_company_a.py
 tests/conftest.py
 tests/test_attention.py
 tests/test_data.py
 tests/test_generality.py
+tests/test_headline_company.py
 tests/test_models.py
 tests/test_no_leak.py
 tests/test_runner_guards.py

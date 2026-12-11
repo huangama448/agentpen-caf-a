@@ -20,11 +20,15 @@ def test_us_title_only_tab_csv_exact_dedup_and_length(tmp_path):
         {"date": "2020-12-01", "ticker": "AAPL", "title": "Too short", "summary": "Long misleading summary must never be used"},
         {"date": "2022-01-01", "ticker": "AAPL", "title": "Outside our specified experimental period"},
     ]).to_csv(raw / "AAPL.csv", sep="\t", index=False)
+    source = pd.read_csv(raw / "AAPL.csv", sep="\t")
+    source["name"] = "Apple Inc."
+    source.to_csv(raw / "AAPL.csv", sep="\t", index=False)
     frame, stats = clean_headlines(tmp_path, "US")
     assert len(frame) == 1 and frame.iloc[0].text == "Apple reports strong quarterly earnings"
     assert stats["raw_rows"] == 4 and stats["duplicate"] == 1 and stats["too_short"] == 1
     assert frame.hid.tolist() == ["US_000001"]
     assert list(frame) == HEADLINE_SCHEMA.names
+    assert frame.company.tolist() == ["Apple Inc."]
 
 
 def test_cn_uses_filename_and_preserves_explicit_space(tmp_path):
@@ -36,6 +40,7 @@ def test_cn_uses_filename_and_preserves_explicit_space(tmp_path):
     assert frame.iloc[0].text == "公司 发布年报"
     assert frame.iloc[0].date == "2020-12-01"
     assert frame.iloc[0].ticker == "贵州茅台"
+    assert frame.iloc[0].company == "贵州茅台"
 
 
 def test_price_adjustment_hand_calculated_and_next_label(tmp_path):
@@ -75,7 +80,8 @@ def test_invalid_price_day_not_dropped_or_bridged(tmp_path):
 
 def test_weekend_maps_to_next_trading_day(price_frame, headline_frame):
     headlines = headline_frame.iloc[:0].copy()
-    headlines.loc[0] = ["US_999999", "AAPL", "2020-12-06", "Sunday news before next trading day", "train"]
+    headlines.loc[0] = {"hid": "US_999999", "ticker": "AAPL", "date": "2020-12-06",
+                        "text": "Sunday news before next trading day", "split": "train", "company": "Apple Inc."}
     rows, audits, _ = build_samples(headlines, price_frame, "US")
     assert rows and rows[0]["T"] == "2020-12-08"
     assert rows[0]["day_idx"][0] == 3  # window Dec2,3,4,7,8
