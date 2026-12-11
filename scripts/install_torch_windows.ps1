@@ -1,11 +1,12 @@
-param([string]$Proxy, [switch]$DownloadOnly)
+param([string]$Proxy, [switch]$DownloadOnly, [switch]$CheckOnly)
 $ErrorActionPreference = 'Stop'
 $taskRoot = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $taskRoot
 $taskPython = Join-Path $taskRoot '.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $taskPython)) { throw 'Project .venv is missing. Run setup_c_windows.ps1 first.' }
-& $taskPython -c 'import sys,struct; assert sys.version_info[:2]==(3,12) and struct.calcsize("P")==8, "This wheel requires 64-bit Python 3.12"'
+& $taskPython (Join-Path $PSScriptRoot 'check_torch_windows.py') --phase python
 if ($LASTEXITCODE -ne 0) { throw 'Python version does not match the wheel.' }
+if ($CheckOnly) { return }
 
 if (-not $Proxy) {
     $taskSettings = Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue
@@ -68,6 +69,6 @@ Write-Host 'Complete official wheel verified.'
 if ($DownloadOnly) { return }
 & $taskPython -m pip --isolated --disable-pip-version-check install --only-binary=:all: --timeout 120 --resume-retries 0 @taskProxyArgs --index-url https://pypi.org/simple $taskWheelPath
 if ($LASTEXITCODE -ne 0) { throw 'Installation failed. The verified wheel is retained; retry does not download it again.' }
-& $taskPython -c 'import torch; print(torch.__version__); assert torch.cuda.is_available(), "CUDA unavailable"; print(torch.cuda.get_device_name(0)); print((torch.ones(2,device="cuda")+1).cpu())'
+& $taskPython (Join-Path $PSScriptRoot 'check_torch_windows.py') --phase cuda
 if ($LASTEXITCODE -ne 0) { throw 'PyTorch installed but GPU execution check failed.' }
 Write-Host 'PyTorch installed and GPU checked.'

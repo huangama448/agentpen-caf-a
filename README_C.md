@@ -15,6 +15,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup_c_windows.ps
 
 PyTorch 大包下载修复：本机 pip 26.2.2 在下载续传用尽后，`network/download.py` 会在文件仍处于 `with open(..., 'wb')` 内时执行 `os.remove`，可直接触发 Windows 文件占用错误。该错误不能据此归因于另一份安装进程。新入口先用系统 curl 将官方文件续传到 `artifacts/install_torch/`，按官方索引的 SHA256 校验后才交给 pip 本地安装；curl 每次退出后才重试，部分文件保留，当前 Windows HTTP 代理仅用于该脚本。未运行下载、安装或声称 GPU 已通过验证。
 
+Windows PowerShell 5.1 的原生参数传递会丢失 Python `-c` 内嵌双引号，曾导致 `NameError: P`。安装前后的检查已改用 `scripts/check_torch_windows.py`，不再传内嵌 Python 代码。已实际通过系统 Windows PowerShell 5.1 的 `install_torch_windows.ps1 -CheckOnly`：Python 3.12.16、64 位、wheel_compatible=true；这项检查不联网，不表示完整下载或 CUDA 已通过。
+
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install_torch_windows.ps1
 ```
