@@ -13,6 +13,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup_c_windows.ps
 
 第二条依次执行真实标题/临时样本检查、两市场全量随机复杂度 Parquet 的写入和回读检查、20 项单元测试、双市场真实 Parquet I/O 冒烟，以及先 US 后 CN 的 GTE 测速和全量编码。只需前面检查可加 `--skip-encoding`，只测速可加 `--benchmark-only`。GTE 使用 float16 模型推理、float32 均值池化与归一化、float16 磁盘缓存，最大长度仍为 512；该精度进入缓存身份，避免与旧缓存混用。
 
+PyTorch 大包下载修复：本机 pip 26.2.2 在下载续传用尽后，`network/download.py` 会在文件仍处于 `with open(..., 'wb')` 内时执行 `os.remove`，可直接触发 Windows 文件占用错误。该错误不能据此归因于另一份安装进程。新入口先用系统 curl 将官方文件续传到 `artifacts/install_torch/`，按官方索引的 SHA256 校验后才交给 pip 本地安装；curl 每次退出后才重试，部分文件保留，当前 Windows HTTP 代理仅用于该脚本。未运行下载、安装或声称 GPU 已通过验证。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install_torch_windows.ps1
+```
+
 安装源只有 PyPI 和 PyTorch 官方 CUDA 12.8 源；PyTorch 2.7.1 安装指令依据 [官方历史版本文档](https://pytorch.org/get-started/previous-versions/)。模型权重来自官方发布者 `thenlper/gte-large` 和 `thenlper/gte-large-zh`，仅加载 safetensors，不运行远程模型代码。
 
 `artifacts/`、`logs/`、`results/` 和 `.venv/` 均不进入 Git。完成前不可将 C-3 或 C-4 的文件产物标为交付。

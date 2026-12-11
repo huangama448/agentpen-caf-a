@@ -19,10 +19,7 @@ try {
     }
     & $taskVenvPython -m pip --isolated --disable-pip-version-check install --only-binary=:all: --index-url https://pypi.org/simple -r requirements_C.txt
     if ($LASTEXITCODE -ne 0) { throw 'C dependencies could not be installed.' }
-    & $taskVenvPython -m pip --isolated --disable-pip-version-check install --only-binary=:all: torch==2.7.1 --index-url https://download.pytorch.org/whl/cu128
-    if ($LASTEXITCODE -ne 0) { throw 'CUDA PyTorch installation failed.' }
-    & $taskVenvPython -c 'import torch; print(torch.__version__); assert torch.cuda.is_available(), "CUDA unavailable"; print(torch.cuda.get_device_name(0)); print((torch.ones(2,device="cuda")+1).cpu())'
-    if ($LASTEXITCODE -ne 0) { throw 'GPU execution check failed.' }
+    & (Join-Path $PSScriptRoot 'install_torch_windows.ps1')
     Write-Host 'Environment ready. Return to C for validation and GTE execution.'
 } finally {
     if ($null -eq $taskOldPythonPath) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue }
