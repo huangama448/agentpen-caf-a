@@ -2,6 +2,8 @@
 
 ## 本次数据已接收；下一步是真实运行
 
+2026-12-12 再核验：C-1/C-2/C-4 已完成，C-3 未完成；US 断点 484704/670123（约 72%），CN 尚未开始，编码进程已停止且结束原因未记录。为避免把旧 running 状态当成实时进度，以 docs/c_stage1_status.md 为本次状态快照。普通 PowerShell 运行 `scripts/resume_gte_windows.ps1` 可从现有断点续跑；保持窗口开启，完成后自动验收。下方“已启动”是历史记录，不能当作全量已完成。
+
 GTE 更新：两市场权重已缓存且与官网 SHA256 一致，US/CN 的各 1000 条 CUDA 离线测速均通过。全量离线任务已启动，顺序 US→CN，入口 `scripts/run_gte_offline.py`；实时状态为 `logs/gte_full_job.json`，当前运行日志为 `logs/gte_full_foreground.log`，各市场断点为 `artifacts/{US,CN}/emb/gte_progress.json`。该段仅记录启动，不表示全量完成；只有 job status=complete 且各市场 complete_and_validated 才算 C-3 交付。任务结束会自动校验全量向量和 hid 索引，并在 job JSON 中保存各产物 SHA256。
 
 测速裸推算 US 约 9 分钟、CN 约 26 分钟，不含完整标题分布、写盘、加载与验收开销。以实际全量进度为准。全部编码只用本地权重，不再下载，不上传新闻。中断后可重新运行同一个入口，OS 文件锁避免重复启动该任务；向量文件完成前只保留 partial。
