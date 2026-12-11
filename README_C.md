@@ -12,6 +12,14 @@
 
 两模型缓存完成后，编码脚本可加 `--local-files-only` 在本机 GPU 运行。
 
+若普通终端直连 huggingface.co 仍超时，可显式选第三方国内镜像（不是代理）：
+
+```powershell
+& '.\.venv\Scripts\python.exe' -X utf8 '.\scripts\download_gte_models.py' --no-proxy --mirror
+```
+
+`--mirror` 仅更改本进程 HF_ENDPOINT，禁用隐式 token，snapshot_download 明确 token=False，不读取或上传新闻。下载的 model.safetensors 须与发布者官网文件页的 SHA256 一致才写“缓存完成”记录：US `4b13b8593311201737b0acaa24f33c39e2d07953e5ba13fc6ff0c6242d13e1b5`，CN `b76b3c6111f02e4e0fab4a620fff21531d364b3e09de536df12ed9d8c75dfb34`。哈希来源分别为 [US 官方文件页](https://huggingface.co/thenlper/gte-large/blob/main/model.safetensors) 和 [CN 官方文件页](https://huggingface.co/thenlper/gte-large-zh/blob/main/model.safetensors)。这不表示第三方端点或完整下载已在本机验证成功。
+
 最新环境状态：`scripts/check_torch_windows.py --phase cuda` 已实际通过，torch `2.7.1+cu128`，RTX 5060 Laptop，GPU 张量运算通过。依赖安装阻塞已解除。
 
 工具环境中的真实检查被自动审批中止，即使 `scripts/check_c_offline.py` 已设置 Python socket/DNS 审计拦截、HF 离线和遥测关闭，仍检测到未知来源的 Visual Studio 遥测连接；没有继续重复该检查。GTE 首次取权重时，连接 Hugging Face 又被操作系统拒绝（WinError 10013），已停止重试。未完成的数据检查、随机表与编码不能计为成功。
