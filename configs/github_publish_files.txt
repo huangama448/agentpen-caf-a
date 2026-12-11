@@ -90,6 +90,7 @@ tests/test_semantic_entropy.py
 tests/se_handcrafted.json
 tests/make_fake_data.py
 scripts/run_B.sh
+scripts/run_full.sh
 scripts/run_B_after.sh
 scripts/speed_test.sh
 requirements_B.txt
