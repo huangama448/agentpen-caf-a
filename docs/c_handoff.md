@@ -1,5 +1,7 @@
 # C 的本次交接（2026-12-11）
 
+更新：用户已把两市场 company v2 ZIP 放到本机。`scripts/receive_a_prepare.py` 已完成清单校验和 artifacts 接收，A 数据传输不再是当前阻塞；以下“未收到数据包”是首次交接时的历史状态。新接收记录见 `docs/c_data_receipt.md`。同时检测到物理 RTX 5060 8GB，但现有 torch 仍为 CPU 版；后续运行需先准备项目独立 GPU 环境。
+
 本地分支：c/caf。基础：B 分支 e8b24ec（包含 A 的 45e397b）。不直接向 main 写入，不代替 A/B 签认，不包含真实结果。
 
 ## 本次可以审查

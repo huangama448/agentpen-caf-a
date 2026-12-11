@@ -1,5 +1,22 @@
 # 成员 C：训练评测、接口、向量与 CAF
 
+## 本次数据已接收；下一步是真实运行
+
+已收到 `A_prepare_US_company_v2(1).zip` 和 `A_prepare_CN_company_v2(1).zip`。通过 `scripts/receive_a_prepare.py` 核验每包全部 23 个清单文件，只接收 artifacts 中的数据，不覆盖仓库代码、文档或 hid。具体记录见 `docs/c_data_receipt.md`。
+
+本机检测到 RTX 5060 Laptop 8GB，但原有 torch 为 CPU 版，且缺 PyArrow/Transformers。为避免混用其他作业环境，准备了项目独立 `.venv` 的安装脚本；此脚本尚需在普通 PowerShell 执行，不能把“准备好脚本”计作“依赖已装好”。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup_c_windows.ps1
+.\.venv\Scripts\python.exe -X utf8 scripts/run_c_stage1.py
+```
+
+第二条依次执行真实标题/临时样本检查、两市场全量随机复杂度 Parquet 的写入和回读检查、20 项单元测试、双市场真实 Parquet I/O 冒烟，以及先 US 后 CN 的 GTE 测速和全量编码。只需前面检查可加 `--skip-encoding`，只测速可加 `--benchmark-only`。GTE 使用 float16 模型推理、float32 均值池化与归一化、float16 磁盘缓存，最大长度仍为 512；该精度进入缓存身份，避免与旧缓存混用。
+
+安装源只有 PyPI 和 PyTorch 官方 CUDA 12.8 源；PyTorch 2.7.1 安装指令依据 [官方历史版本文档](https://pytorch.org/get-started/previous-versions/)。模型权重来自官方发布者 `thenlper/gte-large` 和 `thenlper/gte-large-zh`，仅加载 safetensors，不运行远程模型代码。
+
+`artifacts/`、`logs/`、`results/` 和 `.venv/` 均不进入 Git。完成前不可将 C-3 或 C-4 的文件产物标为交付。
+
 本分支 `c/caf` 建立在 B 的 `e8b24ec` 上，继承 A 的数据与骨干，不直接修改 main。当前是可审查的本地实现；未推送或提交 GitHub PR。A/B 合入 main 后，C 的独立提交可 cherry-pick 到 main 再提 PR。
 
 ## 实现范围

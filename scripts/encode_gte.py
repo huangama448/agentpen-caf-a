@@ -97,6 +97,8 @@ def main():
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--max-length", type=int, default=512)
     parser.add_argument("--dtype", choices=["float16", "float32"], default="float16")
+    parser.add_argument("--model-dtype", choices=["float16", "float32"], default="float32",
+                        help="Inference weight dtype; cache dtype is controlled separately by --dtype")
     parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     parser.add_argument("--benchmark-only", action="store_true")
     parser.add_argument("--benchmark-count", type=int, default=1000)
@@ -114,8 +116,13 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu" if args.device == "auto" else args.device
     if args.device != "auto":
         device = args.device
+    if device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA requested but unavailable; install a compatible CUDA PyTorch wheel")
+    if device == "cpu" and args.model_dtype == "float16":
+        raise ValueError("Use float32 model inference on CPU")
     tokenizer = AutoTokenizer.from_pretrained(model_id, revision=args.revision, local_files_only=args.local_files_only)
-    model = AutoModel.from_pretrained(model_id, revision=args.revision, local_files_only=args.local_files_only).to(device).eval()
+    model = AutoModel.from_pretrained(model_id, revision=args.revision, local_files_only=args.local_files_only,
+                                      torch_dtype=getattr(torch, args.model_dtype), use_safetensors=True).to(device).eval()
     token_count = 0
 
     def encode(texts):
@@ -123,7 +130,7 @@ def main():
         inputs = tokenizer(texts, padding=True, truncation=True, max_length=args.max_length, return_tensors="pt").to(device)
         token_count += int(inputs["attention_mask"].sum())
         with torch.inference_mode():
-            hidden = model(**inputs).last_hidden_state
+            hidden = model(**inputs).last_hidden_state.float()
             mask = inputs["attention_mask"].unsqueeze(-1).to(hidden.dtype)
             pooled = (hidden * mask).sum(1) / mask.sum(1).clamp_min(1)
             return F.normalize(pooled, p=2, dim=1).float().cpu().numpy()
@@ -131,7 +138,7 @@ def main():
     identity = {"model": model_id, "requested_revision": args.revision,
                 "resolved_revision": getattr(model.config, "_commit_hash", None),
                 "pooling": "attention-mask mean pooling then L2", "max_length": args.max_length,
-                "torch_version": torch.__version__}
+                "torch_version": torch.__version__, "model_dtype": args.model_dtype}
     if args.benchmark_only:
         texts = headlines.text.iloc[:args.benchmark_count].tolist()
         encode(texts[:min(len(texts), args.batch_size)])
