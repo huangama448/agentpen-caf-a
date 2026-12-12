@@ -21,7 +21,7 @@ def main():
     parser.add_argument("--limit", type=int, default=10)
     args = parser.parse_args()
     meta = json.loads((args.run / "meta.json").read_text(encoding="utf-8"))
-    if meta.get("smoke_only") or meta.get("validation_only"):
+    if meta.get("smoke_only") or meta.get("synthetic_only") or meta.get("validation_only"):
         raise SystemExit("A-15 requires formal test predictions, not smoke or tuning outputs")
     if meta["config"]["model"] != "B2" or meta["config"]["market"] != args.market:
         raise SystemExit("Use a formal B2 run for the requested market")

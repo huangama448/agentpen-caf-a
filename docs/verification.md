@@ -1,5 +1,27 @@
 # 验证记录：作业版成员 A
 
+最新检查点：初始/辅助两组学习率均已实际完成，仍未通过。所选辅助验证ACC52.00%、MCC0.04111、上涨预测49.36%；五次验证预测与运行源码快照已独立核验，详见logs/a_tuning_verification.json。没有测试输出。
+
+## 最新接收与真实六表验证（2026-12-12）
+
+B v2 分片/ZIP/内部表 SHA256、C ZIP/向量/索引 SHA256、标题文本指纹、全量向量有限值及索引双射均通过；四份复杂度表通过 C 的接口检查。证据见 `logs/bc_import_manifest.json`、`logs/c_embedding_receipt.json`、`logs/b_complexity_receipt.json`。
+
+A-9 的六份真实正式表已构建，US 每表99,509、CN每表259,867。全量检查日期、原价窗口和标签、配对cohort、排序、B5删除不补位；六份表同时通过C的样本检查器，记录 `logs/a_formal_c_interface.json`。交接包和SHA256见 `deliverables/a_formal_packages.json`。
+
+更新后全仓测试 **73 passed in 133.82s，0 skipped**，记录 `logs/pytest_a_stage2.xml`。其中真实泄漏检查现已覆盖两市场临时/正式/B3/B5四种视图；模型和打包夹具仍是明确的功能测试，不作为预测成绩。
+
+C模块真实输入初始化检查：128个US验证样本，全关逐元素相同，全开logits最大绝对差0.0001397431，融合序列最大差0.0019019842，新增参数681。审查见 `docs/review_C_by_A.md`。
+
+A-10 的初始两学习率均未满足检查点；随后执行方案第14节规定的窗口内每日涨跌辅助任务，权重固定0.5，不添加未来标签。最新辅助任务及C训练集成的定向测试 **25 passed in 10.31s**，见 `logs/pytest_a_auxiliary.xml`，覆盖梯度、推断等价与验证专用训练流程。真实验证结果另行记录，没有根据测试集调参。
+
+## 最新验证（2026-12-12，B v2 接收准备）
+
+- 运行 `D:\app\anaconda\python.exe -X utf8 -m pytest -q --junitxml=logs/pytest_a_bc_v2.xml`，结果 **47 passed in 32.29s，0 skipped**。
+- 新增六项交接测试：relevance/P0 混入额外 hid、同 SID 的标签或价格篡改、审计记录重复与非法填充 day_idx、六表构建/打包/哈希恢复及篡改拒绝、缺少真实 B 输入时拒绝生成。完整构建链路只用隔离测试目录的明确合成夹具验证，不作为真实 A-9 交付。
+- 保留并执行真实 US/CN 现有数据泄漏检查；当前真实目录仍只有 prepare/临时样本。
+- `scripts/finalize_a_samples.py --mode status` 记录在 `logs/a_bc_readiness.json`：本地缺少 B 的四份 relevance/P0、C 的两个市场 GTE/索引和 C 的源码。incoming 两目录尚为空，未生成真实正式样本或实验指标。
+- 最新下载清单和执行入口见 `docs/a_bc_handoff_20261212.md`。不安装插件，不自动下载/上传。
+
 日期：2026-12-10。环境：Windows，Python 3.13.5，torch 2.6.0+cu126，RTX 4050 Laptop GPU。
 
 ## 初始实现阶段已实际执行（保留历史）
@@ -35,9 +57,9 @@ company v2 同时检查了明确标识的 `results/SMOKE_COMPANY_V2` 合成开�
 ## 尚不能验证
 
 - 标题 20 条人工检查、三股五日手算签认；真实 CMIN 格式和自动统计已推进，不再视为数据缺失。
-- B 的完整相关性、P0、复杂度与折外预测；C 的真实 gte、CAF 和统一训练框架。
+- B 的完整相关性、P0、复杂度与 C 的真实 gte/CAF 已接收；B/C 各自后续实验、人工签认及 CN 降级测试覆盖仍待完成。
 - 骨干的验证指标、正式两市场三种子成绩、CAF@B3 通用性结果、真实显著性与错误案例。
-- C-5 要求的“CAF 关开关一致、初始化全开差异 <1e-2”须等 C 的真实模块；当前只验证共享注意力的中性控制接口。
+- C-5 的真实模块数值检查已通过（本文件顶部），C-7 的真实随机复杂度训练对照仍待 C 执行。
 
 ## 限制与已报告的阻塞
 

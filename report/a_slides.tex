@@ -1,0 +1,78 @@
+\documentclass[aspectratio=169,12pt]{ctexbeamer}
+\usepackage{booktabs,amsmath}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\definecolor{navy}{HTML}{112E4C}
+\definecolor{teal}{HTML}{006E70}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy,bg=white}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setlength{\parskip}{0.5em}
+\begin{document}
+
+\begin{frame}[plain]
+\vspace{0.6cm}
+{\color{navy}\fontsize{27}{36}\selectfont\bfseries 金融新闻复杂度\\与次日股价预测\par}
+\vspace{0.65cm}
+{\large 理解新闻时的不确定性，能否帮助模型使用文本信息？\par}
+\vspace{0.45cm}
+\textcolor{teal}{成员 A：研究动机、数据与简化骨干}
+\vfill
+\small 输入：截至 $T$ 的五天价格与新闻标题\quad 输出：下一交易日涨跌
+\end{frame}
+
+\begin{frame}{相关性与理解难度}
+\small
+\textbf{P1：筛选信号没有显式度量理解的不确定性。}
+\par 新闻与公司相关，并不意味着其价格含义清楚。区分内在歧义与思考后判断变化两类信号。\par
+\vspace{0.3cm}
+\textbf{P2：方向判断如何进入价格--文本融合？}
+\par 骨干使用 gte 文本向量。CAF 用复杂度调节注意力，并选择注入多少大模型方向信息。\par
+\vspace{0.3cm}
+\textcolor{teal}{检验：复杂度作为调节信号，是否优于直接拼接为输入特征？}
+\vfill
+\footnotesize 不将提示词“不输出分析”等同于“没有内部推理”，也不将 gte 解释为没有语义。有效性由对照实验检验。
+\end{frame}
+
+\begin{frame}{数据、时间划分与正式样本}
+\small
+\begin{center}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+市场 & 股票数 & 标题数 & 训练 & 验证 & 测试 & 合计\\
+\midrule
+US & 106 & 670,123 & 74,603 & 10,014 & 14,892 & 99,509\\
+CN & 300 & 1,340,717 & 188,685 & 28,447 & 42,735 & 259,867\\
+\bottomrule
+\end{tabular}
+\end{center}
+\normalsize
+训练：2018--2020 年；验证：2021 年 1--5 月；测试：2021 年 6--12 月。
+\par 样本单位为“股票、目标日”。五日窗口内至少一条相关分 $\geq5$ 的标题，最多取十条。
+\par 只使用日期 $\leq T$ 的新闻与价格，$T+1$ 只构造标签。跨划分标签 US 189 个、CN 588 个，按方案保留并披露。
+\vfill
+\footnotesize 来源：冻结的 A 标题、B v2 相关分及真实六表。原文样本组织细节未完全明确，标题/样本规模差异作为简化复现限制披露。
+\end{frame}
+
+\begin{frame}{简化骨干与对照设计}
+价格 $5\times3$ 与标题向量 $10\times1024$ 分别投影到 128 维。
+\par 四头交叉注意力融合后，经残差、LayerNorm、GRU 和分类头预测。省去原文记忆与变分生成，称为 AgentPEN-Lite。
+\medskip
+\small
+\begin{tabular}{lp{11cm}}
+\toprule
+对照 & 与骨干的区别\\
+\midrule
+B0 / B1 & 训练集多数类 / 仅用价格\\
+B2 & 相关性筛选后的主骨干\\
+B3 & 同一目标样本，按日期取最近十条，不按相关分过滤\\
+B5 & 在 B2 前十条内用 P0 删除低置信度标题，不补位\\
+CAF@B3 & 在 B3 上加入同一 CAF，检验其是否依赖相关性筛选\\
+\bottomrule
+\end{tabular}
+\vfill
+\footnotesize 只在 US 验证集选择学习率，各模型共用；不以测试成绩选参。预测效果、显著性与 CN 探针降级范围须通过对应检查点。
+\end{frame}
+\end{document}

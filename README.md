@@ -1,6 +1,6 @@
 # agentpen-caf-a
 
-全组三人协作仓库：<https://github.com/huangama448/agentpen-caf-a>。本次交付包括共同框架与 A 已完成的实现，B/C 的实现仍由本人补齐。
+全组三人协作仓库：<https://github.com/huangama448/agentpen-caf-a>。本次本地交付包括共同框架、A 的实现及已接入的 C 代码；各成员源码来源、本地修正和后续实验分别记录。
 
 新成员先阅读 [作业版完整方案](docs/研究方案_作业版_复杂度感知融合.md)、[项目框架与协作](docs/project_structure.md)、[A 任务书](docs/成员A_任务书.md)、[B 任务书](docs/成员B_任务书.md)、[C 任务书](docs/成员C_任务书.md) 和 [接口](docs/interfaces.md)。
 
@@ -8,9 +8,11 @@
 
 ## 当前状态
 
+2026-12-12：**B v2 与 C Stage1 的全部本地交付已校验接收**，C 当前 CAF 源码也已接入并完成本地审查。A 已生成正式 `samples/samples_b3/samples_b5` 六表，每视图 US 99,509、CN 259,867 行，完整审计及 C 接口检查均通过。可直接交给 B/C 的数据包、SHA256、来源和剩余检查点见 [A 本轮交接](docs/a_stage2_handoff.md)。下载/上传继续由用户手动完成。
+
 已实现数据清洗、复权价格特征、临时/正式/B3/B5 样本构造、日期审计、共享手写交叉注意力、AgentPEN-Lite、B0/B1/B2/B3/B5、独立训练适配器、US 骨干学习率搜索、CAF@B3 运行适配与配对显著性比较。
 
-真实 CMIN 已由用户放入 `data/raw/CMIN-Dataset`，当前目录写入检查通过。真实准备产物与统计见 `docs/real_data_handoff.md`；正式样本和实验仍等待 B 的相关分/P0 与 C 的 gte/CAF。合成数据仅用于功能测试。C 的 CAF 未提供时，通用性脚本直接报错。
+真实 CMIN 位于 `data/raw/CMIN-Dataset`。正式构建入口为 `scripts/finalize_a_samples.py`；B3 按日期取最近十条，P0 过滤属于 B5。A-10 只用 US 验证集比较规定的学习率与方案内辅助任务，检查点未通过前不启动批量主实验。初始化与单元测试不能代替 C-7 的随机复杂度训练对照。CN 探针触发降级且真实复杂度尚无测试期覆盖，不能把全量 CN CAF 当成通过风险验收的结果。
 
 当前项目根目录为：
 

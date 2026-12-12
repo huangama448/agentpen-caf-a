@@ -1,0 +1,3 @@
+# Optional one-time converter for B's original Arrow-26 tables on Arrow 19.0.0.
+# Normalized samples/complexity copies do not need this engine for training.
+fastparquet==2024.11.0

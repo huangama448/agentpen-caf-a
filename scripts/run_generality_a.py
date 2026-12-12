@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import yaml
 from data.build_dataset import write_json
-from eval.train_a import load_caf_factory, run
+from eval.train_a import load_caf_factory
+from eval.train import run
 from scripts.compare_generality_a import compare, majority_vote
 import pandas as pd
 
@@ -20,24 +21,30 @@ def main():
     parser.add_argument("--caf-factory", default="models.caf:build_model")
     parser.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
     parser.add_argument("--baseline-index", type=Path, default=ROOT / "results/a_baseline_runs.json")
+    parser.add_argument("--markets", nargs="+", choices=["US", "CN"], default=["US"])
     args = parser.parse_args()
     load_caf_factory(args.caf_factory)  # fail before creating any experiment if C is not ready
+    if "CN" in args.markets:
+        raise SystemExit("CN CAF@B3 is pending the section-14 exploratory protocol and true test-complexity coverage; see docs/review_C_by_A.md")
     selected_file = ROOT / "configs/a_selected_lr.json"
     if not selected_file.exists():
         raise SystemExit("Complete US/seed-0 backbone LR search first")
     if not args.baseline_index.exists():
         raise SystemExit("B3 baseline run index is missing; complete A baselines first")
     baseline_runs = json.loads(args.baseline_index.read_text(encoding="utf-8"))
-    selected_lr = json.loads(selected_file.read_text(encoding="utf-8"))["learning_rate"]
+    selection = json.loads(selected_file.read_text(encoding="utf-8"))
+    if not selection.get("checkpoint2", {}).get("passed"):
+        raise SystemExit("Checkpoint 2 has not passed; do not start CAF@B3")
+    selected_lr = selection["learning_rate"]
     baseline_lookup = {(r["market"], r["seed"]): Path(r["run"]) for r in baseline_runs if r["model"] == "B3"}
-    for market in ("US", "CN"):
+    for market in args.markets:
         for seed in (0, 1, 2):
             path = baseline_lookup.get((market, seed))
             if path is None or not (path / "test_predictions.csv").exists():
                 raise SystemExit(f"Missing real B3 test predictions for {market} seed={seed}")
             baseline_meta = json.loads((path / "meta.json").read_text(encoding="utf-8"))
             baseline_config = baseline_meta["config"]
-            if baseline_meta.get("smoke_only") or baseline_meta.get("validation_only"):
+            if baseline_meta.get("smoke_only") or baseline_meta.get("synthetic_only") or baseline_meta.get("validation_only"):
                 raise SystemExit("Synthetic/tuning B3 results cannot be used for generality")
             if (baseline_config["model"] != "B3" or baseline_config["market"] != market or
                 baseline_config["seed"] != seed or baseline_config["learning_rate"] != selected_lr or
@@ -48,14 +55,14 @@ def main():
                    "model": "CAF@B3", "sample_file": "samples_b3.parquet", "device": args.device,
                    "caf_factory": args.caf_factory})
     runs = []
-    for market in ("US", "CN"):
+    for market in args.markets:
         for seed in (0, 1, 2):
             folder = run({**config, "market": market, "seed": seed})
             runs.append({"market": market, "seed": seed, "run": str(folder)})
             write_json(ROOT / "results/a_generality_runs.json", runs)
     comparisons = []
     caf_lookup = {(r["market"], r["seed"]): Path(r["run"]) for r in runs}
-    for market in ("US", "CN"):
+    for market in args.markets:
         baseline_paths = [baseline_lookup[(market, s)] / "test_predictions.csv" for s in (0, 1, 2)]
         caf_paths = [caf_lookup[(market, s)] / "test_predictions.csv" for s in (0, 1, 2)]
         for mode in ("seed0", "three_seed_majority_vote"):

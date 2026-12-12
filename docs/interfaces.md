@@ -1,5 +1,11 @@
 # A/B/C 接口 v1.1（company 扩展，待三人确认）
 
+## 2026-12-12 已接收的 B v2/C 补充契约
+
+本地接收 B `99aca56` 和 C `86c7552` 后，核对其接口文档的共同补充：complexity 的十三列不变，无空值；called=0 时 q1_* 已直接填为 p0_*，两组概率行和容差 1e-3。`c=[s_hat_P,s_hat_Q,d_hat,relevance/10]`、`direction=q1_*`；called/source 是元数据，不作为模型门控输入。读法门控只读四维 c。旧方案及下文历史段落中的五维 [c;called]、Q1 可为空的约定已被该交付口径替代。A 的兼容加载器仍可接收 called 参数，C 的模型会忽略它；统一训练实际不传 called。
+
+该补充来自已接收的 B/C 交付，不代替三方人工签认；与原方案的区别在报告中披露。B v2 与 C GTE 已通过本地接收检查，详细证据见 `logs/bc_import_manifest.json`、`logs/b_complexity_receipt.json`、`logs/c_embedding_receipt.json`。B 原始 Parquet 在 Arrow 19.0.0 下触发已知统计元数据兼容问题，本地兼容副本按 `logs/b_parquet_compatibility.json` 逐列/逐值/逐类型精确比对，原始数据保留；内容和 hid 没有改变。
+
 依据《研究方案_作业版_复杂度感知融合.md》第 12.2 节，保留原字段名。本文是可审查的接口草案，不表示已取得 B/C 确认。
 
 2026-12-10 按 B 的明确反馈，在标题表最后追加 company；原五列、hid、排序和样本引用保留。US company 取原始 news/raw CSV 的 name 字段，缺失时报错，不自动用 ticker 冒充；CN company 为源数据股票简称，与当前中文 ticker 相同。company 用于提示词，不参与标题去重或编号。此次扩展也须通知 C。
