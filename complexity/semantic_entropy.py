@@ -2,7 +2,7 @@
 
 聚类规则：
   1. 方向不同 → 一定不同簇；
-  2. 方向相同 → 理由双向蕴含才同簇
+  2. 方向相同 → 理由双向蕴含才同簇（理由为空无法判断蕴含：同方向的空理由答案单独归入一个"缺理由"簇，不与有理由的答案合并）
        英文：microsoft/deberta-large-mnli（A 蕴含 B 且 B 蕴含 A）
        中文：Qwen3 当裁判（不思考、贪心），"这两个理由是否表达同一原因？只回答是或否"，正反顺序各问一次，都答"是"才算；
   3. 贪心：按顺序放入第一个与其代表（簇内第一条）双向蕴含的簇，否则新建簇。
@@ -49,8 +49,8 @@ def cluster(answers: list[tuple[str, str]], equiv: Callable[[str, str], bool]) -
         for j, (dj, rj) in enumerate(reps):
             if dj != d:
                 continue  # 规则 1
-            if norm_reason(r) == norm_reason(rj) or not r.strip() or not rj.strip() or equiv(r, rj):
-                k = j  # 理由完全相同，或有一方没写理由（无法区分）→ 同簇
+            if norm_reason(r) == norm_reason(rj) or (r.strip() and rj.strip() and equiv(r, rj)):
+                k = j  # 理由完全相同（两条都为空也算），或双向蕴含 → 同簇；一方为空一方非空 → 不同簇
                 break
         if k is None:
             reps.append((d, r))
@@ -200,6 +200,7 @@ def compute_labels(S_P: dict, S_Q: dict, sub: pd.DataFrame, ent: Entailer) -> tu
             D=js_div(P, Q),
             P_up=P[0], P_down=P[1], P_unc=P[2], Q_up=Q[0], Q_down=Q[1], Q_unc=Q[2],
             k_P=len(set(cp)), k_Q=len(set(cq)), n_valid_P=len(a_p), n_valid_Q=len(a_q),
+            n_noreason_P=sum(not r.strip() for _, r in a_p), n_noreason_Q=sum(not r.strip() for _, r in a_q),
             think_tokens_mean=float(np.mean(S_Q[h]["n_tok"])), truncated_rate=float(np.mean(S_Q[h]["truncated"])),
         ))
     return pd.DataFrame(rows), clusters
@@ -273,6 +274,9 @@ def main():
     print(f"标签 {len(labels)} 条（子集 {len(sub)}）")
     print(labels[["SE_P", "SE_Q", "SE_P_label", "SE_Q_label", "D", "k_P", "k_Q", "truncated_rate"]]
           .describe().round(3).to_string())
+    for m in ("P", "Q"):
+        nr, nv = labels[f"n_noreason_{m}"].sum(), labels[f"n_valid_{m}"].sum()
+        print(f"缺理由答案（{m}）：{nr}/{nv}（{nr / max(nv, 1):.2%}），单独成簇")
     nz = (labels["D"] > 0.01).mean()
     print(f"D > 0.01 的比例 {nz:.1%}（检查点 2：D 不能几乎全为 0）；思考截断率 {labels.truncated_rate.mean():.1%}")
     write_qc(a.market, labels, S_P, S_Q, clusters, load_headlines(a.market), a.qc)

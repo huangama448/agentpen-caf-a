@@ -1,9 +1,11 @@
 """7.5 节 步骤四：训练生成前探针（隐藏状态 → 复杂度高/低）。
 
-目标：SE_P、SE_Q、D 各自按训练子集中位数二值化（> 中位数 = 高）。
+目标：SE_P、SE_Q、D 各自按训练子集中位数二值化（> 中位数 = 高；只有训练集全为一类时改用 ≥）。
+      比较规则只在训练集上定一次，验证集和全部标题沿用同一规则；验证集只有一类时 AUROC 记为 NaN。
 模型：StandardScaler + 逻辑回归（L2），C ∈ {0.01, 0.1, 1} 用 5 折交叉验证选，max_iter 2000。
 选层：每个目标、每层分别训练，用验证子集（300 条）AUROC 选最好的层。
-防泄漏：子集里 2,000 条训练标题的输出用 5 折折外预测。
+防泄漏：子集里 2,000 条训练标题的输出用嵌套 5 折折外预测（每个外层训练折内各自选 C）；
+      最终探针在全部训练子集上选 C 并拟合，只用于子集以外的标题。
 输出：
   artifacts/{M}/llm/{tag}/probe.parquet   hid, s_hat_P, s_hat_Q, d_hat（全部标题）
   results/probe_auroc_{M}.csv              每层 × 每目标的验证 AUROC、选中层
@@ -22,7 +24,7 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
-from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_val_predict
+from sklearn.model_selection import GridSearchCV, StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -32,19 +34,31 @@ from llm.common import SEED, llm_dir, results_dir  # noqa: E402
 TARGETS = {"SE_P": "s_hat_P", "SE_Q": "s_hat_Q", "D": "d_hat"}
 
 
-def binarize(v: pd.Series, med: float) -> np.ndarray:
-    y = (v > med).astype(int).values
-    if y.min() == y.max():  # 中位数等于最大值（大量并列）时改用 ≥
-        y = (v >= med).astype(int).values
-    return y
+def make_rule(v_train: pd.Series) -> tuple[float, str]:
+    """只在训练子集上定阈值和比较符：默认 > 中位数；训练集因大量并列全为一类时改用 ≥。"""
+    med = float(v_train.median())
+    y = v_train > med
+    return med, (">=" if y.all() or not y.any() else ">")
+
+
+def apply_rule(v: pd.Series, med: float, op: str) -> np.ndarray:
+    return (v >= med if op == ">=" else v > med).astype(int).values
+
+
+def _grid():
+    pipe = make_pipeline(StandardScaler(), LogisticRegression(l1_ratio=0, max_iter=2000))  # l1_ratio=0 即 L2
+    cv = StratifiedKFold(5, shuffle=True, random_state=SEED)
+    return GridSearchCV(pipe, {"logisticregression__C": [0.01, 0.1, 1]}, cv=cv, scoring="roc_auc", n_jobs=-1)
 
 
 def fit_probe(X: np.ndarray, y: np.ndarray):
-    cv = StratifiedKFold(5, shuffle=True, random_state=SEED)
-    pipe = make_pipeline(StandardScaler(), LogisticRegression(penalty="l2", max_iter=2000))
-    gs = GridSearchCV(pipe, {"logisticregression__C": [0.01, 0.1, 1]}, cv=cv, scoring="roc_auc", n_jobs=-1)
-    gs.fit(X, y)
-    oof = cross_val_predict(gs.best_estimator_, X, y, cv=cv, method="predict_proba", n_jobs=-1)[:, 1]
+    """嵌套交叉验证：外层 5 折给折外预测，每个外层训练折内各自用 5 折选 C；最终探针在全部训练子集上选 C。"""
+    outer = StratifiedKFold(5, shuffle=True, random_state=SEED + 1)
+    oof = np.empty(len(y), np.float64)
+    for tr, te in outer.split(X, y):
+        g = _grid().fit(X[tr], y[tr])
+        oof[te] = g.predict_proba(X[te])[:, 1]
+    gs = _grid().fit(X, y)
     return gs.best_estimator_, gs.best_params_["logisticregression__C"], oof
 
 
@@ -68,8 +82,8 @@ def main():
     H = {l: np.load(d / f"hidden_L{l}.npy", mmap_mode="r") for l in layers}
     rows, best = [], {}
     for t in TARGETS:
-        med = float(tr[t].median())
-        y_tr, y_va = binarize(tr[t], med), binarize(va[t], med)
+        med, op = make_rule(tr[t])
+        y_tr, y_va = apply_rule(tr[t], med, op), apply_rule(va[t], med, op)
         if y_tr.min() == y_tr.max():
             print(f"  ! {t} 训练标签只有一类，跳过（检查采样结果）")
             continue
@@ -79,7 +93,7 @@ def main():
             p_va = est.predict_proba(X_va)[:, 1]
             auc_va = roc_auc_score(y_va, p_va) if 0 < y_va.mean() < 1 else float("nan")
             auc_oof = roc_auc_score(y_tr, oof)
-            rows.append(dict(target=t, layer=l, C=C, median=med, auroc_val=auc_va, auroc_oof_train=auc_oof,
+            rows.append(dict(target=t, layer=l, C=C, median=med, op=op, auroc_val=auc_va, auroc_oof_train=auc_oof,
                              pos_rate_train=y_tr.mean(), pos_rate_val=y_va.mean()))
             print(f"  {t:4s} L{l:<3d} C={C:<5} AUROC 验证 {auc_va:.3f} / 训练折外 {auc_oof:.3f}")
             key = auc_va if not np.isnan(auc_va) else auc_oof

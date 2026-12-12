@@ -27,9 +27,17 @@ def test_synonyms_merge_and_different_reasons_split():
     assert ids[0] == ids[1] != ids[2]
 
 
-def test_identical_and_empty_reason_merge():
+def test_identical_reasons_merge_but_empty_reason_stays_apart():
     ans = [("up", "Good news."), ("up", "good news"), ("up", "")]
-    assert len(set(cluster(ans, lambda a, b: False))) == 1
+    assert cluster(ans, lambda a, b: False) == [0, 0, 1]
+
+
+def test_empty_reason_order_does_not_absorb_others():
+    # C 审查第 3 条的复现：空理由在最前面时，不同原因不能都并进它的簇
+    ans = [("up", ""), ("up", "profit growth"), ("up", "lawsuit dismissed")]
+    assert cluster(ans, lambda a, b: False) == [0, 1, 2]
+    assert cluster(ans[1:] + ans[:1], lambda a, b: False) == [0, 1, 2]
+    assert cluster([("up", ""), ("down", ""), ("up", " ")], lambda a, b: True) == [0, 1, 0]
 
 
 def test_greedy_compares_with_representative():
