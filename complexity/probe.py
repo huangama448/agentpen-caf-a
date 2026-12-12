@@ -4,6 +4,8 @@
       比较规则只在训练集上定一次，验证集和全部标题沿用同一规则；验证集只有一类时 AUROC 记为 NaN。
 模型：StandardScaler + 逻辑回归（L2），C ∈ {0.01, 0.1, 1} 用 5 折交叉验证选，max_iter 2000。
 选层：每个目标、每层分别训练，用验证子集（300 条）AUROC 选最好的层。
+缺失：目标为 NaN 的子集标题（D：某一模式无有效答案；SE_Q：思考答案全部无效）不参与该目标的训练和验证，
+      这些训练标题的输出用最终探针预测（未参与训练，无泄漏）。
 防泄漏：子集里 2,000 条训练标题的输出用嵌套 5 折折外预测（每个外层训练折内各自选 C）；
       最终探针在全部训练子集上选 C 并拟合，只用于子集以外的标题。
 输出：
@@ -82,13 +84,16 @@ def main():
     H = {l: np.load(d / f"hidden_L{l}.npy", mmap_mode="r") for l in layers}
     rows, best = [], {}
     for t in TARGETS:
-        med, op = make_rule(tr[t])
-        y_tr, y_va = apply_rule(tr[t], med, op), apply_rule(va[t], med, op)
+        mtr, mva = tr[t].notna().values, va[t].notna().values
+        if (~mtr).sum() or (~mva).sum():
+            print(f"  {t}：剔除 NaN 训练 {(~mtr).sum()} 条、验证 {(~mva).sum()} 条")
+        med, op = make_rule(tr[t][mtr])
+        y_tr, y_va = apply_rule(tr[t][mtr], med, op), apply_rule(va[t][mva], med, op)
         if y_tr.min() == y_tr.max():
             print(f"  ! {t} 训练标签只有一类，跳过（检查采样结果）")
             continue
         for l in layers:
-            X_tr, X_va = np.asarray(H[l][r_tr], np.float32), np.asarray(H[l][r_va], np.float32)
+            X_tr, X_va = np.asarray(H[l][r_tr[mtr]], np.float32), np.asarray(H[l][r_va[mva]], np.float32)
             est, C, oof = fit_probe(X_tr, y_tr)
             p_va = est.predict_proba(X_va)[:, 1]
             auc_va = roc_auc_score(y_va, p_va) if 0 < y_va.mean() < 1 else float("nan")
@@ -98,7 +103,7 @@ def main():
             print(f"  {t:4s} L{l:<3d} C={C:<5} AUROC 验证 {auc_va:.3f} / 训练折外 {auc_oof:.3f}")
             key = auc_va if not np.isnan(auc_va) else auc_oof
             if t not in best or key > best[t]["key"]:
-                best[t] = dict(key=key, layer=l, est=est, oof=oof, p_va=p_va)
+                best[t] = dict(key=key, layer=l, est=est, oof=oof, p_va=p_va, mtr=mtr, mva=mva)
 
     res = pd.DataFrame(rows)
     res["selected"] = [best.get(r.target, {}).get("layer") == r.layer for r in res.itertuples()]
@@ -119,7 +124,7 @@ def main():
         Hl, pred = H[b["layer"]], np.empty(n, np.float32)
         for s in range(0, n, a.chunk):
             pred[s:s + a.chunk] = b["est"].predict_proba(np.asarray(Hl[s:s + a.chunk], np.float32))[:, 1]
-        pred[r_tr] = b["oof"]
+        pred[r_tr[b["mtr"]]] = b["oof"]
         out[col] = pred
     out.to_parquet(d / "probe.parquet", index=False)
     print(f"probe.parquet：{len(out)} 行")
@@ -132,7 +137,7 @@ def main():
         plt.rcParams["font.sans-serif"] = ["Arial Unicode MS", "Noto Sans CJK SC", "SimHei", "DejaVu Sans"]
         fig, axes = plt.subplots(1, len(best), figsize=(4 * len(best), 3.6))
         for ax, (t, b) in zip(np.atleast_1d(axes), best.items()):
-            ax.scatter(va[t], b["p_va"], s=8, alpha=0.5)
+            ax.scatter(va[t][b["mva"]], b["p_va"], s=8, alpha=0.5)
             ax.set_xlabel(f"真实 {t}")
             ax.set_ylabel("探针概率 P(高)")
             ax.set_title(f"{a.market} {t}  L{b['layer']}  AUROC={b['key']:.3f}")

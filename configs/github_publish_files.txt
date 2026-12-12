@@ -18,6 +18,10 @@ docs/artifacts.md
 docs/caf_review_checklist.md
 docs/checkpoint1.md
 docs/b_handoff.md
+docs/se_quality_check_CN_v1.md
+docs/se_quality_check_US_v1.md
+docs/se_quality_check_CN.md
+docs/se_quality_check_US.md
 docs/cn_ticker_map.json
 docs/decisions.md
 docs/experiment_log.md
@@ -94,6 +98,7 @@ tests/make_fake_data.py
 scripts/run_B.sh
 scripts/run_full.sh
 scripts/rerun_after_review.sh
+scripts/rerun_v2.sh
 scripts/package_b_handoff.py
 scripts/run_B_after.sh
 scripts/speed_test.sh

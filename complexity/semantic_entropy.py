@@ -2,12 +2,15 @@
 
 聚类规则：
   1. 方向不同 → 一定不同簇；
-  2. 方向相同 → 理由双向蕴含才同簇（理由为空无法判断蕴含：同方向的空理由答案单独归入一个"缺理由"簇，不与有理由的答案合并）
-       英文：microsoft/deberta-large-mnli（A 蕴含 B 且 B 蕴含 A）
+  2. 方向相同 → 理由语义等价才同簇（理由为空无法判断蕴含：同方向的空理由答案单独归入一个"缺理由"簇，不与有理由的答案合并）
+       英文：microsoft/deberta-large-mnli 三分类，采用 Farquhar 等（2024）公开代码的默认非严格判据：
+             两个方向都不是"矛盾"，且不是两个方向都"中性"（即至少一个方向蕴含）。
+             v1 用的严格双向蕴含会把只多一个细节的同义句拆开，US 人工质检合理率仅 15%（docs/se_quality_check_US_v1.md），故改用此判据。
        中文：Qwen3 当裁判（不思考、贪心），"这两个理由是否表达同一原因？只回答是或否"，正反顺序各问一次，都答"是"才算；
   3. 贪心：按顺序放入第一个与其代表（簇内第一条）双向蕴含的簇，否则新建簇。
 度量：
   P / Q = 不思考 / 思考答案的方向频率（各加 0.5 平滑）；D = JS(P, Q)（以 2 为底）
+  P 或 Q 没有任何有效答案（全部未解析出方向）时 D 记为 NaN，探针训练时剔除该行（否则平滑后的均匀分布会让 D 虚高）
   SE = -Σ p(c) ln p(c)（自然对数，p(c) = 簇内答案比例）；SE_*_label = 只按方向的熵
 
 输出：artifacts/{M}/llm/{tag}/labels.parquet；docs/se_quality_check_{M}.md
@@ -83,12 +86,22 @@ def js_div(p: np.ndarray, q: np.ndarray) -> float:
 
 
 # ================================================================ 蕴含判断（带缓存）
+EN_LABELS = ("contradiction", "neutral", "entailment")
+
+
+def equiv_rule(v_ab, v_ba) -> bool:
+    """缓存值 → 是否同义。布尔（中文裁判 / dummy）：双向都为真；三分类字符串（英文 NLI）：非严格判据。"""
+    if isinstance(v_ab, str):
+        return "contradiction" not in (v_ab, v_ba) and (v_ab, v_ba) != ("neutral", "neutral")
+    return bool(v_ab) and bool(v_ba)
+
+
 class Entailer:
-    """ordered(a, b) = "a 蕴含 b"（中文为裁判对 (a, b) 顺序答"是"）。equiv = 双向。"""
+    """缓存 (a, b) 的判断：中文为裁判对 (a, b) 顺序是否答"是"（布尔）；英文为 NLI 三分类标签。equiv 见 equiv_rule。"""
 
     def __init__(self, lang: str, kind: str, cache: Path, model: str = DEFAULT_MODEL, batch: int = 64):
         self.lang, self.kind, self.cache_p, self.batch = lang, kind, cache, batch
-        self.cache: dict[str, bool] = {r["k"]: r["v"] for r in read_jsonl(cache)}
+        self.cache: dict = {r["k"]: r["v"] for r in read_jsonl(cache)}
         self.n_calls = self.in_tok = self.out_tok = 0
         self.model_name = NLI_EN if lang == "en" else model
         self._be = self._nli = None
@@ -107,8 +120,8 @@ class Entailer:
             dev = pick_device()
             self._tok = AutoTokenizer.from_pretrained(NLI_EN)
             self._nli = AutoModelForSequenceClassification.from_pretrained(NLI_EN).to(dev).eval()
-            lab = {v.lower(): k for k, v in self._nli.config.id2label.items()}
-            self._ent = lab["entailment"]
+            self._id2lab = {k: v.lower() for k, v in self._nli.config.id2label.items()}
+            assert set(self._id2lab.values()) == set(EN_LABELS), self._id2lab
             self._torch, self._dev = torch, dev
         else:
             self._be = Backend(self.kind, self.model_name)
@@ -132,7 +145,7 @@ class Entailer:
                                     truncation=True, max_length=256).to(self._dev)
                     with self._torch.no_grad():
                         pred = self._nli(**enc).logits.argmax(-1).tolist()
-                    vals += [p == self._ent for p in pred]
+                    vals += [self._id2lab[p] for p in pred]
                     self.in_tok += int(enc["attention_mask"].sum())
             else:
                 prompts = [self._be.chat(JUDGE_ZH.format(a=a, b=b), thinking=False) for a, b in part]
@@ -141,16 +154,21 @@ class Entailer:
                 self.in_tok += sum(g["n_in"] for g in res)
                 self.out_tok += sum(g["outs"][0]["n_tok"] for g in res)
             self.n_calls += len(part)
-            recs = [{"k": self.key(a, b), "v": bool(v)} for (a, b), v in zip(part, vals)]
+            recs = [{"k": self.key(a, b), "v": v if isinstance(v, str) else bool(v)} for (a, b), v in zip(part, vals)]
             for r in recs:
                 self.cache[r["k"]] = r["v"]
             append_jsonl(self.cache_p, recs)
 
     def equiv(self, a: str, b: str) -> bool:
-        return self.cache[self.key(a, b)] and self.cache[self.key(b, a)]
+        return equiv_rule(self.cache[self.key(a, b)], self.cache[self.key(b, a)])
 
 
 # ================================================================ 主流程
+def cache_name(lang: str, kind: str) -> str:
+    """英文 NLI 缓存三分类标签，与 v1 的布尔缓存（entail_cache_en.jsonl）分开：entail_cache_en3.jsonl。"""
+    return "en3" if lang == "en" and kind != "dummy" else lang
+
+
 def parse_samples(path: Path, lang: str, think: bool) -> dict:
     """hid -> dict(answers=[(dir, reason)], n_tok=[...], truncated=[...], n_total)"""
     out = {}
@@ -197,7 +215,7 @@ def compute_labels(S_P: dict, S_Q: dict, sub: pd.DataFrame, ent: Entailer) -> tu
             hid=h, split=split,
             SE_P=entropy_from_ids(cp), SE_Q=entropy_from_ids(cq),
             SE_P_label=entropy_from_ids([d for d, _ in a_p]), SE_Q_label=entropy_from_ids([d for d, _ in a_q]),
-            D=js_div(P, Q),
+            D=js_div(P, Q) if a_p and a_q else float("nan"),
             P_up=P[0], P_down=P[1], P_unc=P[2], Q_up=Q[0], Q_down=Q[1], Q_unc=Q[2],
             k_P=len(set(cp)), k_Q=len(set(cq)), n_valid_P=len(a_p), n_valid_Q=len(a_q),
             n_noreason_P=sum(not r.strip() for _, r in a_p), n_noreason_Q=sum(not r.strip() for _, r in a_q),
@@ -236,7 +254,7 @@ def run_handcrafted(path: Path, kind: str, model: str):
         its = [x for x in items if x["lang"] == lang]
         if not its:
             continue
-        ent = Entailer(lang, kind, ROOT / "logs" / f"handcrafted_cache_{lang}_{kind}.jsonl", model)
+        ent = Entailer(lang, kind, ROOT / "logs" / f"handcrafted_cache_{cache_name(lang, kind)}_{kind}.jsonl", model)
         ent.compute([(x["a"], x["b"]) for x in its] + [(x["b"], x["a"]) for x in its])
         for x in its:
             got = ent.equiv(x["a"], x["b"])
@@ -265,7 +283,7 @@ def main():
     S_P = parse_samples(d / "sample_nothink.jsonl", lang, think=False)
     S_Q = parse_samples(d / "sample_think.jsonl", lang, think=True)
     kind = "dummy" if a.backend == "dummy" else ("hf" if lang == "en" else a.backend)
-    ent = Entailer(lang, kind, d / f"entail_cache_{lang}.jsonl", a.model)
+    ent = Entailer(lang, kind, d / f"entail_cache_{cache_name(lang, kind)}.jsonl", a.model)
     with CostLog(a.market, "semantic_cluster", a.tag, judge=ent.model_name) as cl:
         labels, clusters = compute_labels(S_P, S_Q, sub, ent)
         cl.add(len(labels), ent.in_tok, ent.out_tok, ent.n_calls)
@@ -277,6 +295,7 @@ def main():
     for m in ("P", "Q"):
         nr, nv = labels[f"n_noreason_{m}"].sum(), labels[f"n_valid_{m}"].sum()
         print(f"缺理由答案（{m}）：{nr}/{nv}（{nr / max(nv, 1):.2%}），单独成簇")
+    print(f"D 为 NaN（某一模式无有效答案）：{labels.D.isna().sum()} 条，探针训练时剔除")
     nz = (labels["D"] > 0.01).mean()
     print(f"D > 0.01 的比例 {nz:.1%}（检查点 2：D 不能几乎全为 0）；思考截断率 {labels.truncated_rate.mean():.1%}")
     write_qc(a.market, labels, S_P, S_Q, clusters, load_headlines(a.market), a.qc)

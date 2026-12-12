@@ -104,3 +104,41 @@ def test_candidate_ids_drop_partial_byte_tokens():
 
     ids = candidate_ids(Tok(), "P", "zh")
     assert ids == {"up": [2], "down": [4], "unc": [5, 6]}
+
+
+# ---- v2：英文非严格判据、D 缺失
+def test_equiv_rule_nonstrict_en():
+    from complexity.semantic_entropy import equiv_rule
+    assert equiv_rule("entailment", "entailment")
+    assert equiv_rule("entailment", "neutral")      # 多一个细节的同义句：单向蕴含即可合并
+    assert equiv_rule("neutral", "entailment")
+    assert not equiv_rule("neutral", "neutral")     # 两个方向都中性 → 不同原因
+    assert not equiv_rule("entailment", "contradiction")
+    assert not equiv_rule("contradiction", "contradiction")
+
+
+def test_equiv_rule_bool_unchanged():
+    from complexity.semantic_entropy import equiv_rule
+    assert equiv_rule(True, True) and not equiv_rule(True, False) and not equiv_rule(False, False)
+
+
+def test_cluster_with_nonstrict_en():
+    from complexity.semantic_entropy import equiv_rule
+    lab = {("a", "b"): "entailment", ("b", "a"): "neutral", ("a", "c"): "neutral", ("c", "a"): "neutral",
+           ("b", "c"): "neutral", ("c", "b"): "neutral"}
+    ids = cluster([("up", "a"), ("up", "b"), ("up", "c"), ("down", "a")], lambda x, y: equiv_rule(lab[x, y], lab[y, x]))
+    assert ids == [0, 0, 1, 2]
+
+
+def test_D_nan_when_no_valid_answers():
+    import pandas as pd
+    from complexity.semantic_entropy import compute_labels
+
+    class E:
+        n_calls = in_tok = out_tok = 0
+        def compute(self, pairs): pass
+        def equiv(self, a, b): return a == b
+    S_P = {"h": dict(answers=[("up", "x")] * 3, n_tok=[1], truncated=[0])}
+    S_Q = {"h": dict(answers=[], n_tok=[768], truncated=[1])}
+    lab, _ = compute_labels(S_P, S_Q, pd.DataFrame({"hid": ["h"], "sub_split": ["train"]}), E())
+    assert math.isnan(lab.D[0]) and math.isnan(lab.SE_Q[0]) and lab.SE_P[0] == 0

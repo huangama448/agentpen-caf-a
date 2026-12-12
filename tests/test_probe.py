@@ -31,3 +31,10 @@ def test_fit_probe_oof_shape_and_range():
     est, C, oof = fit_probe(X, y)
     assert C in (0.01, 0.1, 1) and oof.shape == (120,) and ((0 <= oof) & (oof <= 1)).all()
     assert est.predict_proba(X).shape == (120, 2)
+
+
+def test_rule_ignores_nan_rows():
+    import pandas as pd
+    v = pd.Series([0.1, 0.2, float("nan"), 0.9])
+    med, op = make_rule(v[v.notna()])
+    assert med == 0.2 and op == ">"
