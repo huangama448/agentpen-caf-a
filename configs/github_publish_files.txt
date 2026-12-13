@@ -105,3 +105,6 @@ scripts/speed_test.sh
 requirements_B.txt
 README_B.md
 docs/prompt_examples.md
+docs/b15/
+docs/restate_check_US.csv
+docs/restate_check_CN.csv

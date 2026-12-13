@@ -1,0 +1,11 @@
+{
+ "n_sampled": 500,
+ "n_parsed": 196,
+ "acc_parsed": 0.5102040816326531,
+ "acc_all_unparsed_wrong": 0.2,
+ "answer_up_ratio": 0.9846938775510204,
+ "p_vs_50": 0.4151962793269361,
+ "majority_acc": 0.536,
+ "p_vs_majority": 0.787067778012855,
+ "结论": "未发现明显记忆"
+}
