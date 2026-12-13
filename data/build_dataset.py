@@ -263,6 +263,7 @@ def validate_relevance(headlines: pd.DataFrame, scores: pd.DataFrame) -> pd.Data
         raise ValueError("Relevance table must contain hid and relevance")
     if scores.hid.duplicated().any():
         raise ValueError("Duplicate hid in relevance table")
+    reject_foreign_hids(headlines, scores, "Relevance")
     merged = headlines.merge(scores[["hid", "relevance"]], on="hid", how="left", validate="one_to_one")
     values = pd.to_numeric(merged.relevance, errors="coerce")
     if values.isna().any():
@@ -277,12 +278,22 @@ def validate_p0(headlines: pd.DataFrame, p0: pd.DataFrame) -> pd.DataFrame:
     columns = ["p0_up", "p0_down", "p0_unc"]
     if not {"hid", *columns}.issubset(p0) or p0.hid.duplicated().any():
         raise ValueError("P0 requires unique hid and p0_up/p0_down/p0_unc (see interfaces.md)")
+    reject_foreign_hids(headlines, p0, "P0")
     merged = headlines.merge(p0[["hid", *columns]], on="hid", how="left", validate="one_to_one")
     values = merged[columns].apply(pd.to_numeric, errors="coerce").to_numpy(float)
-    if not np.isfinite(values).all() or (values < 0).any() or (values > 1).any() or not np.allclose(values.sum(1), 1, atol=1e-5):
+    if not np.isfinite(values).all() or (values < 0).any() or (values > 1).any() or not np.allclose(values.sum(1), 1, atol=1e-5, rtol=0):
         raise ValueError("P0 must cover all headlines with finite normalized probabilities")
     merged[columns] = values
     return merged
+
+
+def reject_foreign_hids(headlines: pd.DataFrame, table: pd.DataFrame, name: str) -> None:
+    """Reject mixed releases/markets instead of silently ignoring extra rows."""
+    if table.hid.isna().any() or not table.hid.map(lambda x: isinstance(x, str) and bool(x)).all():
+        raise ValueError(f"{name} hid must contain nonempty strings")
+    extra = set(table.hid) - set(headlines.hid)
+    if extra:
+        raise ValueError(f"{name} has {len(extra)} foreign hid values; wrong market or headline snapshot")
 
 
 def build_samples(headlines: pd.DataFrame, prices: pd.DataFrame, market: str,
@@ -303,6 +314,8 @@ def build_samples(headlines: pd.DataFrame, prices: pd.DataFrame, market: str,
     if mode in {"B3", "B5"} and cohort is None:
         raise ValueError("B3/B5 must use the fixed formal cohort for a paired comparison")
     cohort_keys = set(zip(cohort["ticker"], cohort["T"])) if cohort is not None else None
+    if cohort is not None and (len(cohort_keys) != len(cohort) or cohort.sid.duplicated().any()):
+        raise ValueError("Formal cohort contains duplicate sample keys")
     by_ticker = {str(t): g.to_dict("records") for t, g in source.groupby("ticker", sort=False)}
     price_tickers = set(prices.ticker.astype(str))
     unmatched = sorted(set(by_ticker) - price_tickers)
@@ -379,6 +392,8 @@ def build_samples(headlines: pd.DataFrame, prices: pd.DataFrame, market: str,
                           "label_crosses_split": split_for_date(str(target.next_date)) != split})
     if cohort_keys is not None and set((s["ticker"], s["T"]) for s in samples) != cohort_keys:
         raise ValueError("Variant cohort differs from formal cohort; investigate missing prices/data")
+    if cohort is not None:
+        check_paired_cohort(cohort, pd.DataFrame(samples, columns=SAMPLE_SCHEMA.names))
     counts = {}
     for split in ("train", "val", "test"):
         labels = [r["y"] for r in samples if r["split"] == split]
@@ -398,12 +413,29 @@ def save_samples(out: Path, name: str, rows: list[dict], audit: list[dict]) -> N
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
+def check_paired_cohort(formal: pd.DataFrame, variant: pd.DataFrame) -> None:
+    """Allow only the headline view to change between B2/B3/B5/CAF@B3."""
+    for frame in (formal, variant):
+        if frame.sid.duplicated().any():
+            raise ValueError("Paired cohort contains duplicate sid")
+    left = formal.sort_values("sid").reset_index(drop=True)
+    right = variant.sort_values("sid").reset_index(drop=True)
+    columns = ["sid", "ticker", "T", "split", "y"]
+    if len(left) != len(right) or not np.array_equal(left[columns].to_numpy(), right[columns].to_numpy()):
+        raise ValueError("Paired cohort SID/stock/date/split/label differs")
+    if len(left) and not np.array_equal(np.stack(left.price_feat), np.stack(right.price_feat)):
+        raise ValueError("Paired cohort price features differ")
+
+
 def check_no_leak(samples: pd.DataFrame, headlines: pd.DataFrame, audits: list[dict] | None = None) -> None:
     """Fail closed on future, unknown, mismatched and malformed sample entries."""
     if headlines.hid.duplicated().any() or samples.sid.duplicated().any():
         raise AssertionError("Duplicate IDs")
     lookup = headlines.set_index("hid").to_dict("index")
     audit_map = {r["sid"]: r for r in audits} if audits is not None else None
+    if audits is not None:
+        assert len(audit_map) == len(audits), "Duplicate audit sid"
+        assert set(audit_map) == set(samples.sid), "Audit/sample SID coverage differs"
     for sample in samples.to_dict("records"):
         T = str(sample["T"])
         assert sample["split"] == split_for_date(T), "Wrong target split"
@@ -415,6 +447,7 @@ def check_no_leak(samples: pd.DataFrame, headlines: pd.DataFrame, audits: list[d
             assert mask in (0, 1) and 0 <= day <= 4
             if not mask:
                 assert hid == "", "Masked slot must use empty hid"
+                assert day == 0, "Masked slot must use day_idx=0"
                 continue
             assert hid in lookup, f"Unknown hid: {hid}"
             row = lookup[hid]

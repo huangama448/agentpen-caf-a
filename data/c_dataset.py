@@ -8,6 +8,7 @@ import pandas as pd
 import torch
 from torch.utils.data import Dataset
 from .contracts import COLUMNS_C, Q1_COLUMNS, validate_complexity, validate_embeddings, validate_headlines, require
+from .build_dataset import split_for_date
 
 
 def validate_samples(samples, headlines):
@@ -17,7 +18,8 @@ def validate_samples(samples, headlines):
     lookup = pd.Index(headlines.hid)
     ticker, dates = headlines.ticker.to_numpy(), headlines.date.to_numpy()
     for row in samples.itertuples(index=False):
-        expected = "train" if row.T <= "2020-12-31" else "val" if row.T <= "2021-05-31" else "test"
+        expected = split_for_date(row.T)
+        require(expected is not None, "samples: target date outside course data range")
         require(row.split == expected and row.y in (0, 1), "samples: invalid split/label")
         require(len(row.price_feat) == 15 and np.isfinite(row.price_feat).all(), "samples: invalid five-day price features")
         require(len(row.hids) == len(row.day_idx) == len(row.mask) == 10, "samples: slots must have length 10")
@@ -92,6 +94,36 @@ class MarketData:
 
     def __del__(self):
         self.close()
+
+
+def cached_loaders(store, device, batch_size, generator):
+    """Keep one compact embedding table on device. Sample indices as in DataLoader."""
+    from torch.utils.data import DataLoader
+    emb = torch.tensor(store.embedding, device=device)
+    valid = store.mask
+    slots = store.slots
+    index = torch.as_tensor(store.embedding_rows[slots], device=device)
+    arrays = dict(price=store.price, mask=valid, day_idx=store.day_idx)
+    if store.complexity is not None:
+        for key, table in [('complexity', store.complexity), ('direction', store.direction)]:
+            arrays[key] = table[slots]
+            arrays[key][~valid] = 0
+    arrays = {k: torch.as_tensor(v, device=device) for k, v in arrays.items()}
+    samples = store.samples
+    meta = {k: samples[k].tolist() for k in ('sid', 'ticker', 'T')}
+    meta['hids'] = [json.dumps(list(h), ensure_ascii=False) for h in samples.hids]
+
+    def batch(rows):
+        ids = torch.as_tensor(rows, device=device)
+        result = {k: v[ids] for k, v in arrays.items()}
+        result['embeddings'] = emb[index[ids]].float().masked_fill_(~result['mask'][..., None], 0)
+        result['y'] = torch.from_numpy(store.labels[rows])
+        result.update({k: [v[i] for i in rows] for k, v in meta.items()})
+        return result
+
+    return (DataLoader(store.split('train').rows, batch_size=batch_size, shuffle=True,
+                       generator=generator, collate_fn=batch),
+            DataLoader(store.split('val').rows, batch_size=batch_size, collate_fn=batch))
 
 
 class StockSplit(Dataset):

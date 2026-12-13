@@ -26,12 +26,14 @@ from eval.metrics import binary_metrics, class_weights
 from models.baselines import MajorityBaseline, make_model
 from models.caf import build_model
 from models.c_baselines import FeatureConcat
+from models.daily_auxiliary import DailyDirectionAuxiliary
 
 DEFAULTS = dict(market="US", model="CAF", artifact_root="artifacts", output_root="results", seed=0,
                 device="auto", batch_size=512, learning_rate=1e-4, weight_decay=1e-5, epochs=60,
                 patience=10, num_workers=0, precision="float32", lookback=5, max_headlines=10,
                 embedding_dim=1024, hidden_dim=128, num_heads=4, attention_dropout=.1,
-                classifier_dropout=.2, selection_metric="mcc", complexity_file="complexity.parquet")
+                classifier_dropout=.2, selection_metric="mcc", complexity_file="complexity.parquet",
+                auxiliary_daily_direction_weight=0.)
 NEEDS_COMPLEXITY = {"CAF", "CAF@B3", "B6", "B7", "B6+B7", "B4"}
 SAMPLE_FILES = {"B3": "samples_b3.parquet", "CAF@B3": "samples_b3.parquet", "B5": "samples_b5.parquet"}
 
@@ -92,7 +94,9 @@ def model_for(config):
         return make_model(name, **kwargs)
     backbone = make_model("B2", **kwargs)
     if name in {"CAF", "CAF@B3"}:
-        return build_model(backbone, config)
+        # Keep the subsequent auxiliary head paired with B2.
+        with torch.random.fork_rng(devices=[]):
+            return build_model(backbone, config)
     if name in {"B6", "B7", "B6+B7"}:
         return FeatureConcat(backbone, use_complexity=name in {"B6", "B6+B7"},
                              use_direction=name in {"B7", "B6+B7"})
@@ -144,6 +148,9 @@ def run(config, validation_only=False, smoke=False):
         raise ValueError(f"Unknown model {name}")
     expected_sample = SAMPLE_FILES.get(name, "samples.parquet")
     config.setdefault("sample_file", expected_sample)
+    auxiliary_weight = float(config["auxiliary_daily_direction_weight"])
+    if auxiliary_weight not in (0., .5):
+        raise ValueError("Plan section 14 permits daily auxiliary weight 0 or 0.5")
     if not smoke:
         for key, expected in (("epochs", 60), ("patience", 10), ("batch_size", 512), ("precision", "float32")):
             if config[key] != expected:
@@ -180,6 +187,11 @@ def run(config, validation_only=False, smoke=False):
             "device": str(device), "synthetic_only": bool(smoke), "validation_only": validation_only,
             "data_sha256": {str(p): fingerprint(p) for p in dependencies},
             "model_input_contract": "c=[s_hat_P,s_hat_Q,d_hat,relevance/10],delta=q1; called/source excluded"}
+    # A's reviewed integration may be uncommitted; preserve exact executable code.
+    meta["source_sha256"] = {p: fingerprint(ROOT / p) for p in (
+        "eval/train.py", "eval/metrics.py", "data/c_dataset.py", "data/contracts.py",
+        "models/backbone.py", "models/attention.py", "models/baselines.py",
+        "models/caf.py", "models/c_baselines.py", "models/daily_auxiliary.py")}
     write_json(folder / "meta.json", meta)
     splits = ["val"] if validation_only else ["val", "test"]
     if name == "B0":
@@ -214,15 +226,22 @@ def run(config, validation_only=False, smoke=False):
     generator = torch.Generator().manual_seed(int(config["seed"]))
     train_loader = DataLoader(train, batch_size=config["batch_size"], shuffle=True, generator=generator, num_workers=config["num_workers"])
     val_loader = DataLoader(val, batch_size=config["batch_size"], num_workers=config["num_workers"])
-    model = model_for(config).float().to(device)
+    if config.get("cache_batches"):
+        from data.c_dataset import cached_loaders
+        train_loader, val_loader = cached_loaders(store, device, config["batch_size"], generator)
+    cost_model = model_for(config)
+    model = (DailyDirectionAuxiliary(cost_model) if auxiliary_weight else cost_model).float().to(device)
     # Reset stochastic training after optional CAF/concat construction consumed RNG.
     seed_everything(int(config["seed"]))
     weights = class_weights(store.labels[train.rows]).to(device)
     criterion = nn.CrossEntropyLoss(weight=weights)
     optimizer = torch.optim.Adam(model.parameters(), lr=float(config["learning_rate"]), weight_decay=float(config["weight_decay"]))
     meta.update(class_weights=weights.cpu().tolist(), parameter_count=sum(p.numel() for p in model.parameters()))
+    meta["auxiliary_daily_direction_weight"] = auxiliary_weight
+    meta["auxiliary_target"] = "sign of each observed daily p_close within [T-4,T]; no future targets" if auxiliary_weight else None
+    meta["auxiliary_head_parameters"] = sum(p.numel() for p in model.daily_head.parameters()) if auxiliary_weight else 0
     if name in {"CAF", "CAF@B3"}:
-        meta["caf_parameter_count"] = sum(p.numel() for key, p in model.named_parameters()
+        meta["caf_parameter_count"] = sum(p.numel() for key, p in cost_model.named_parameters()
                                           if key.startswith(("reliability_mlp.", "reading_gate.", "direction_projection.")))
     write_json(folder / "meta.json", meta)
     if device.type == "cuda":
@@ -232,22 +251,31 @@ def run(config, validation_only=False, smoke=False):
         started = time.perf_counter()
         model.train()
         loss_sum = count = 0
+        primary_loss_sum = auxiliary_loss_sum = 0.
         for batch in train_loader:
             optimizer.zero_grad(set_to_none=True)
-            loss = criterion(model(**inputs(batch, device)), batch["y"].to(device))
+            batch_inputs = inputs(batch, device)
+            primary_loss = criterion(model(**batch_inputs), batch["y"].to(device))
+            auxiliary_loss = model.auxiliary_loss(batch_inputs["price"]) if auxiliary_weight else None
+            loss = primary_loss + auxiliary_weight * auxiliary_loss if auxiliary_loss is not None else primary_loss
             if not torch.isfinite(loss):
                 raise FloatingPointError("Non-finite training loss")
             loss.backward()
             optimizer.step()
             n = len(batch["y"])
             loss_sum += float(loss.detach()) * n
+            primary_loss_sum += float(primary_loss.detach()) * n
+            auxiliary_loss_sum += float(auxiliary_loss.detach()) * n if auxiliary_loss is not None else 0.
             count += n
         labels, p, _, _ = predict(model, val_loader, device)
         validation = binary_metrics(labels, p)
         seconds = time.perf_counter() - started
         epoch_seconds.append(seconds)
         with (folder / "epochs.jsonl").open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps({"epoch": epoch, "train_loss": loss_sum / count, "seconds": seconds, **validation}) + "\n")
+            handle.write(json.dumps({"epoch": epoch, "train_loss": loss_sum / count,
+                                     "train_primary_loss": primary_loss_sum / count,
+                                     "train_auxiliary_loss": auxiliary_loss_sum / count,
+                                     "seconds": seconds, **validation}) + "\n")
         print(f"{name}/{config['market']} epoch={epoch} val_MCC={validation['mcc']:.5f} up={validation['predicted_up_ratio']:.3f}"
               + (" DEGENERATE" if validation["degenerate_warning"] else ""), flush=True)
         if validation["mcc"] > best:
