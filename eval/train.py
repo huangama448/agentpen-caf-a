@@ -98,8 +98,9 @@ def model_for(config):
         with torch.random.fork_rng(devices=[]):
             return build_model(backbone, config)
     if name in {"B6", "B7", "B6+B7"}:
-        return FeatureConcat(backbone, use_complexity=name in {"B6", "B6+B7"},
-                             use_direction=name in {"B7", "B6+B7"})
+        with torch.random.fork_rng(devices=[]):
+            return FeatureConcat(backbone, use_complexity=name in {"B6", "B6+B7"},
+                                 use_direction=name in {"B7", "B6+B7"})
     raise ValueError(f"Unsupported trainable model: {name}")
 
 
@@ -141,7 +142,7 @@ def _write_predictions(folder, split, records, attention=()):
             handle.write(json.dumps(item, ensure_ascii=False, allow_nan=False) + "\n")
 
 
-def run(config, validation_only=False, smoke=False):
+def run(config, validation_only=False, smoke=False, prepared=None):
     config = {**DEFAULTS, **copy.deepcopy(config)}
     name = config["model"] = config["model"].upper()
     if name not in NEEDS_COMPLEXITY | {"B0", "B1", "B2", "B3", "B5"}:
@@ -164,7 +165,9 @@ def run(config, validation_only=False, smoke=False):
     if device.type == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA requested but unavailable")
     directory = resolve(config["artifact_root"]) / config["market"]
-    store = MarketData(directory, config["sample_file"], use_news=name not in {"B0", "B1", "B4"},
+    if config.get("zero_text") and not config.get("cache_batches"):
+        raise ValueError("zero_text requires cached batches")
+    store = prepared if prepared is not None else MarketData(directory, config["sample_file"], use_news=name not in {"B0", "B1", "B4"},
                        use_complexity=name in NEEDS_COMPLEXITY, complexity_file=config["complexity_file"],
                        shuffle_complexity=config.get("shuffle_complexity", False), seed=int(config["seed"]), smoke=smoke)
     train, val = store.split("train"), store.split("val")
@@ -228,7 +231,8 @@ def run(config, validation_only=False, smoke=False):
     val_loader = DataLoader(val, batch_size=config["batch_size"], num_workers=config["num_workers"])
     if config.get("cache_batches"):
         from data.c_dataset import cached_loaders
-        train_loader, val_loader = cached_loaders(store, device, config["batch_size"], generator)
+        train_loader, val_loader, *test_loaders = cached_loaders(
+            store, device, config["batch_size"], generator, config.get("zero_text", False), not validation_only)
     cost_model = model_for(config)
     model = (DailyDirectionAuxiliary(cost_model) if auxiliary_weight else cost_model).float().to(device)
     # Reset stochastic training after optional CAF/concat construction consumed RNG.
@@ -291,6 +295,8 @@ def run(config, validation_only=False, smoke=False):
     # The test split is only evaluated after the checkpoint is fixed.
     for split in splits:
         loader = val_loader if split == "val" else DataLoader(store.split(split), batch_size=config["batch_size"], num_workers=config["num_workers"])
+        if split == "test" and config.get("cache_batches"):
+            loader = test_loaders[0]
         started = time.perf_counter()
         labels, p, records, attention = predict(model, loader, device, collect=True)
         results["splits"][split] = binary_metrics(labels, p)

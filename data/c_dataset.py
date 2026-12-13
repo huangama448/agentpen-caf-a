@@ -96,10 +96,10 @@ class MarketData:
         self.close()
 
 
-def cached_loaders(store, device, batch_size, generator):
+def cached_loaders(store, device, batch_size, generator, zero_text=False, include_test=False):
     """Keep one compact embedding table on device. Sample indices as in DataLoader."""
     from torch.utils.data import DataLoader
-    emb = torch.tensor(store.embedding, device=device)
+    emb = None if zero_text or store.embedding is None else torch.tensor(store.embedding, device=device)
     valid = store.mask
     slots = store.slots
     index = torch.as_tensor(store.embedding_rows[slots], device=device)
@@ -116,14 +116,18 @@ def cached_loaders(store, device, batch_size, generator):
     def batch(rows):
         ids = torch.as_tensor(rows, device=device)
         result = {k: v[ids] for k, v in arrays.items()}
-        result['embeddings'] = emb[index[ids]].float().masked_fill_(~result['mask'][..., None], 0)
+        result['embeddings'] = (torch.zeros((len(rows),10,1024),device=device) if emb is None
+                                else emb[index[ids]].float().masked_fill_(~result['mask'][..., None], 0))
         result['y'] = torch.from_numpy(store.labels[rows])
         result.update({k: [v[i] for i in rows] for k, v in meta.items()})
         return result
 
-    return (DataLoader(store.split('train').rows, batch_size=batch_size, shuffle=True,
+    loaders = (DataLoader(store.split('train').rows, batch_size=batch_size, shuffle=True,
                        generator=generator, collate_fn=batch),
             DataLoader(store.split('val').rows, batch_size=batch_size, collate_fn=batch))
+    if include_test:
+        loaders += (DataLoader(store.split('test').rows, batch_size=batch_size, collate_fn=batch),)
+    return loaders
 
 
 class StockSplit(Dataset):
