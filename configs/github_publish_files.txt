@@ -108,3 +108,5 @@ docs/prompt_examples.md
 docs/b15/
 docs/restate_check_US.csv
 docs/restate_check_CN.csv
+docs/b_explore/
+scripts/b_explore/
