@@ -1,0 +1,84 @@
+{
+  "protocol": "plan section 14, observed-daily-direction auxiliary CE, fixed weight 0.5",
+  "auxiliary_daily_direction_weight": 0.5,
+  "market": "US",
+  "seed": 0,
+  "metric": "val_mcc",
+  "learning_rate": 0.0001,
+  "validation": {
+    "acc": 0.5199720391451967,
+    "mcc": 0.041109597798406755,
+    "f1": 0.5356901381242152,
+    "predicted_up_ratio": 0.49360894747353706,
+    "degenerate_warning": false,
+    "samples": 10014,
+    "tn": 2434,
+    "fp": 2170,
+    "fn": 2637,
+    "tp": 2773,
+    "batch_eval_ms_per_sample": 0.6185740663070071
+  },
+  "checkpoint2": {
+    "acc_in_53_57_percent": false,
+    "mcc_above_0_03": true,
+    "predicted_up_in_15_85_percent": true,
+    "passed": false
+  },
+  "candidates": [
+    {
+      "learning_rate": 0.0001,
+      "run": "D:\\Desktop\\Grade4\\深度学习\\在 AgentPEN 上引入语义复杂度的复杂度感知融合\\results\\20261212T152336821432Z_US_A_aux_tune_lr0.0001_s0",
+      "validation": {
+        "acc": 0.5199720391451967,
+        "mcc": 0.041109597798406755,
+        "f1": 0.5356901381242152,
+        "predicted_up_ratio": 0.49360894747353706,
+        "degenerate_warning": false,
+        "samples": 10014,
+        "tn": 2434,
+        "fp": 2170,
+        "fn": 2637,
+        "tp": 2773,
+        "batch_eval_ms_per_sample": 0.6185740663070071
+      },
+      "val_mcc": 0.041109597798406755
+    },
+    {
+      "learning_rate": 0.0003,
+      "run": "D:\\Desktop\\Grade4\\深度学习\\在 AgentPEN 上引入语义复杂度的复杂度感知融合\\results\\20261212T153343399079Z_US_A_aux_tune_lr0.0003_s0",
+      "validation": {
+        "acc": 0.4990013980427402,
+        "mcc": 0.03387319706335022,
+        "f1": 0.400955223880597,
+        "predicted_up_ratio": 0.29608548032754145,
+        "degenerate_warning": false,
+        "samples": 10014,
+        "tn": 3318,
+        "fp": 1286,
+        "fn": 3731,
+        "tp": 1679,
+        "batch_eval_ms_per_sample": 0.7459503994407887
+      },
+      "val_mcc": 0.03387319706335022
+    }
+  ],
+  "price_only_diagnostic": {
+    "run": "D:\\Desktop\\Grade4\\深度学习\\在 AgentPEN 上引入语义复杂度的复杂度感知融合\\results\\20261212T151946419190Z_US_A_diagnostic_price_only_s0",
+    "validation": {
+      "acc": 0.47882963850609145,
+      "mcc": 0.04167888158938181,
+      "f1": 0.1725067385444744,
+      "predicted_up_ratio": 0.08957459556620731,
+      "degenerate_warning": true,
+      "samples": 10014,
+      "tn": 4251,
+      "fp": 353,
+      "fn": 4866,
+      "tp": 544,
+      "batch_eval_ms_per_sample": 0.14255865787893596
+    }
+  },
+  "test_used_for_selection": false,
+  "training_entry": "eval.train.run",
+  "initial_search_failed": true
+}
