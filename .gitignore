@@ -9,6 +9,8 @@ logs/
 deliverables/
 downloads/
 /B_handoff_*_manifest.json
+/artifacts_stocknet_v1/
+/results_stocknet_v1/
 *.pt
 *.pth
 *.safetensors

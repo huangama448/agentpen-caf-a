@@ -72,9 +72,9 @@ class CAF(AgentPENLite):
                               need_weights=need_weights, average_attn_weights=False)
 
     def forward(self, price, embeddings, day_idx, mask, return_details=False,
-                complexity=None, direction=None, **kwargs):
+                complexity=None, direction=None, time_mask=None, **kwargs):
         output = super().forward(price, embeddings, day_idx, mask, return_details=return_details,
-                                 complexity=complexity, direction=direction)
+                                 complexity=complexity, direction=direction, time_mask=time_mask, **kwargs)
         if return_details and (self.use_reliability or self.use_reading):
             r, alpha, _ = self.controls(complexity, direction, mask.bool())
             output.reliability = r.masked_fill(~mask.bool().unsqueeze(-1), 0)

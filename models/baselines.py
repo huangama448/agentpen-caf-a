@@ -10,6 +10,7 @@ import torch
 from torch import Tensor, nn
 
 from .backbone import AgentPENLite, ModelOutput
+from .temporal import checked_time_mask, recurrent_state
 
 
 class MajorityBaseline:
@@ -39,10 +40,14 @@ class PriceOnly(nn.Module):
                                         nn.Dropout(classifier_dropout), nn.Linear(64, 2))
 
     def forward(self, price: Tensor, embeddings=None, day_idx=None, mask=None,
-                return_details: bool = False, **kwargs):
+                return_details: bool = False, time_mask=None, **kwargs):
+        time_mask = checked_time_mask(price, time_mask)
+        if time_mask is not None:
+            price = price.masked_fill(~time_mask.unsqueeze(-1), 0)
         encoded = self.price_projection(price.float())
-        _, state = self.gru(encoded)
-        logits = self.classifier(state[-1])
+        if time_mask is not None:
+            encoded = encoded.masked_fill(~time_mask.unsqueeze(-1), 0)
+        logits = self.classifier(recurrent_state(self.gru, encoded, time_mask))
         return ModelOutput(logits, fused=encoded) if return_details else logits
 
 

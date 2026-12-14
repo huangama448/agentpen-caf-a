@@ -4,6 +4,7 @@ from torch import nn
 import torch
 from .backbone import AgentPENLite, ModelOutput
 from .caf import backbone_kwargs
+from .temporal import checked_time_mask
 
 
 class FeatureConcat(AgentPENLite):
@@ -19,7 +20,10 @@ class FeatureConcat(AgentPENLite):
         nn.init.zeros_(self.extra_projection.weight)
 
     def forward(self, price, embeddings, day_idx, mask, return_details=False,
-                complexity=None, direction=None, **kwargs):
+                complexity=None, direction=None, time_mask=None, **kwargs):
+        time_mask = checked_time_mask(price, time_mask)
+        if time_mask is not None:
+            price = price.masked_fill(~time_mask.unsqueeze(-1), 0)
         pe, ce, valid = self.encode_inputs(price, embeddings, day_idx, mask)
         parts = []
         for enabled, value, dim in ((self.use_complexity, complexity, 4), (self.use_direction, direction, 3)):
@@ -30,5 +34,9 @@ class FeatureConcat(AgentPENLite):
         ce = ce + self.extra_projection(torch.cat(parts, -1))
         context, weights = self.attend(pe, ce, valid, need_weights=return_details)
         fused = self.fusion_norm(pe + context)
-        logits = self.classify(fused)
+        if time_mask is not None:
+            fused = fused.masked_fill(~time_mask.unsqueeze(-1), 0)
+            if weights is not None:
+                weights = weights.masked_fill(~time_mask[:, None, :, None], 0)
+        logits = self.classify(fused, time_mask)
         return ModelOutput(logits, weights, fused) if return_details else logits

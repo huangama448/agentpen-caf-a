@@ -7,6 +7,7 @@ import torch
 from torch import Tensor, nn
 
 from .attention import SharedCrossAttention
+from .temporal import checked_time_mask, recurrent_state
 
 
 @dataclass
@@ -69,16 +70,22 @@ class AgentPENLite(nn.Module):
                                           average_attn_weights=False)
         return output, weights
 
-    def classify(self, fused: Tensor) -> Tensor:
-        _, state = self.gru(fused)
-        return self.classifier(state[-1])
+    def classify(self, fused: Tensor, time_mask=None) -> Tensor:
+        return self.classifier(recurrent_state(self.gru, fused, time_mask))
 
     def forward(self, price: Tensor, embeddings: Tensor, day_idx: Tensor, mask: Tensor,
-                return_details: bool = False, **kwargs) -> Tensor | ModelOutput:
+                return_details: bool = False, time_mask=None, **kwargs) -> Tensor | ModelOutput:
+        time_mask = checked_time_mask(price, time_mask)
+        if time_mask is not None:
+            price = price.masked_fill(~time_mask.unsqueeze(-1), 0)
         pe, ce, valid = self.encode_inputs(price, embeddings, day_idx, mask)
         context, weights = self.attend(pe, ce, valid, need_weights=return_details, **kwargs)
         fused = self.fusion_norm(pe + context)
-        logits = self.classify(fused)
+        if time_mask is not None:
+            fused = fused.masked_fill(~time_mask.unsqueeze(-1), 0)
+            if weights is not None:
+                weights = weights.masked_fill(~time_mask[:, None, :, None], 0)
+        logits = self.classify(fused, time_mask)
         if return_details:
             return ModelOutput(logits, weights, fused)
         return logits

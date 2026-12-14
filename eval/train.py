@@ -94,15 +94,17 @@ def model_for(config):
         return make_model(name, **kwargs)
     backbone = make_model("B2", **kwargs)
     if name in {"CAF", "CAF@B3"}:
-        return build_model(backbone, config)
+        with torch.random.fork_rng(devices=[]):
+            return build_model(backbone, config)
     if name in {"B6", "B7", "B6+B7"}:
-        return FeatureConcat(backbone, use_complexity=name in {"B6", "B6+B7"},
-                             use_direction=name in {"B7", "B6+B7"})
+        with torch.random.fork_rng(devices=[]):
+            return FeatureConcat(backbone, use_complexity=name in {"B6", "B6+B7"},
+                                 use_direction=name in {"B7", "B6+B7"})
     raise ValueError(f"Unsupported trainable model: {name}")
 
 
 def inputs(batch, device):
-    return {k: batch[k].to(device) for k in ("price", "embeddings", "day_idx", "mask", "complexity", "direction") if k in batch}
+    return {k: batch[k].to(device) for k in ("price", "embeddings", "day_idx", "mask", "complexity", "direction", "time_mask") if k in batch}
 
 
 def predict(model, loader, device, collect=False):
@@ -123,8 +125,14 @@ def predict(model, loader, device, collect=False):
                                 "y": int(batch["y"][i]), "p_down": float(p[i, 0]), "p_up": float(p[i, 1]),
                                 "prediction": int(p[i].argmax())})
                 if output.attention is not None:
+                    weights = output.attention[i]
+                    if 'time_mask' in batch:
+                        steps = batch['time_mask'][i].to(weights.device).bool()
+                        mean_attention = weights[:, steps, :].mean((0, 1))
+                    else:
+                        mean_attention = weights.mean((0, 1))
                     record = {"sid": sid, "hids": json.loads(batch["hids"][i]), "mask": batch["mask"][i].tolist(),
-                              "attention": output.attention[i].mean((0, 1)).cpu().tolist()}
+                              "attention": mean_attention.cpu().tolist()}
                     if hasattr(output, "reliability"):
                         record["reliability"] = output.reliability[i].mean(-1).cpu().tolist()
                         record["reading_gate"] = output.reading_gate[i].cpu().tolist()
@@ -162,9 +170,16 @@ def run(config, validation_only=False, smoke=False):
     if device.type == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA requested but unavailable")
     directory = resolve(config["artifact_root"]) / config["market"]
+    assets = resolve(config.get('asset_root', config['artifact_root'])) / config['market']
     store = MarketData(directory, config["sample_file"], use_news=name not in {"B0", "B1", "B4"},
                        use_complexity=name in NEEDS_COMPLEXITY, complexity_file=config["complexity_file"],
-                       shuffle_complexity=config.get("shuffle_complexity", False), seed=int(config["seed"]), smoke=smoke)
+                       shuffle_complexity=config.get("shuffle_complexity", False), seed=int(config["seed"]), smoke=smoke,
+                       asset_directory=assets)
+    if store.temporal:
+        if config.get('sample_variant') != 'US-stocknet-rel8-aligned-v1':
+            raise ValueError('Calendar samples require an explicit StockNet variant config')
+    elif config.get('sample_variant') == 'US-stocknet-rel8-aligned-v1':
+        raise ValueError('StockNet config cannot consume legacy samples')
     train, val = store.split("train"), store.split("val")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     tag = config.get("experiment", name).replace("@", "_")
@@ -173,12 +188,12 @@ def run(config, validation_only=False, smoke=False):
     write_json(folder / "config.json", config)
     # JSON is valid YAML 1.2; the copy can also be read without PyYAML.
     write_json(folder / "config.yaml", config)
-    dependencies = [directory / "headlines.parquet", directory / config["sample_file"]]
+    dependencies = [assets / "headlines.parquet", directory / config["sample_file"]]
     if name in NEEDS_COMPLEXITY:
-        dependencies.append(directory / config["complexity_file"])
+        dependencies.append(assets / config["complexity_file"])
     for relative in ("emb/hid_index.json", "emb/gte_meta.json"):
-        if (directory / relative).exists():
-            dependencies.append(directory / relative)
+        if (assets / relative).exists():
+            dependencies.append(assets / relative)
     meta = {"git": git_info(), "config": config, "python": sys.version, "torch": torch.__version__,
             "numpy": np.__version__, "pandas": pd.__version__, "platform": platform.platform(),
             "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
@@ -189,7 +204,8 @@ def run(config, validation_only=False, smoke=False):
     meta["source_sha256"] = {p: fingerprint(ROOT / p) for p in (
         "eval/train.py", "eval/metrics.py", "data/c_dataset.py", "data/contracts.py",
         "models/backbone.py", "models/attention.py", "models/baselines.py",
-        "models/caf.py", "models/c_baselines.py", "models/daily_auxiliary.py")}
+        "models/caf.py", "models/c_baselines.py", "models/daily_auxiliary.py", "models/temporal.py")}
+    meta['sample_variant'] = config.get('sample_variant', 'legacy-full-cohort')
     write_json(folder / "meta.json", meta)
     splits = ["val"] if validation_only else ["val", "test"]
     if name == "B0":
@@ -206,7 +222,7 @@ def run(config, validation_only=False, smoke=False):
         return folder
     if name == "B4":
         from models.baseline_b4 import predict as b4_predict
-        complexity = pd.read_parquet(directory / config["complexity_file"])
+        complexity = pd.read_parquet(assets / config["complexity_file"])
         predicted = b4_predict(store.samples, complexity, use_think=False)
         scores = {}
         for split in splits:
@@ -234,6 +250,8 @@ def run(config, validation_only=False, smoke=False):
     meta.update(class_weights=weights.cpu().tolist(), parameter_count=sum(p.numel() for p in model.parameters()))
     meta["auxiliary_daily_direction_weight"] = auxiliary_weight
     meta["auxiliary_target"] = "sign of each observed daily p_close within [T-4,T]; no future targets" if auxiliary_weight else None
+    if auxiliary_weight and store.temporal:
+        meta['auxiliary_target'] = 'historical prediction-step return sign; exclude main target day and padding'
     meta["auxiliary_head_parameters"] = sum(p.numel() for p in model.daily_head.parameters()) if auxiliary_weight else 0
     if name in {"CAF", "CAF@B3"}:
         meta["caf_parameter_count"] = sum(p.numel() for key, p in cost_model.named_parameters()
@@ -251,7 +269,9 @@ def run(config, validation_only=False, smoke=False):
             optimizer.zero_grad(set_to_none=True)
             batch_inputs = inputs(batch, device)
             primary_loss = criterion(model(**batch_inputs), batch["y"].to(device))
-            auxiliary_loss = model.auxiliary_loss(batch_inputs["price"]) if auxiliary_weight else None
+            auxiliary_loss = (model.auxiliary_loss(batch_inputs['price'],
+                                **{k: batch[k].to(device) for k in ('auxiliary_y', 'auxiliary_mask') if k in batch})
+                              if auxiliary_weight else None)
             loss = primary_loss + auxiliary_weight * auxiliary_loss if auxiliary_loss is not None else primary_loss
             if not torch.isfinite(loss):
                 raise FloatingPointError("Non-finite training loss")

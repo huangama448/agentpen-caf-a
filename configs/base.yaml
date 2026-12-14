@@ -1,4 +1,4 @@
-# Scheme section 9. LR remains provisional until US/seed-0 validation search.
+# Fixed A continuation protocol; original checkpoint remains failed.
 plan_version: course-2026-12-09
 attention_implementation: shared_handwritten
 market: US
@@ -10,7 +10,7 @@ seed: 0
 device: auto
 batch_size: 512
 learning_rate: 0.0001
-weight_decay: 0.00001
+weight_decay: 1.0e-05
 epochs: 60
 patience: 10
 num_workers: 0
@@ -26,3 +26,4 @@ attention_dropout: 0.1
 classifier_dropout: 0.2
 relevance_threshold: 5
 confidence_threshold: 0.1
+auxiliary_daily_direction_weight: 0.5
