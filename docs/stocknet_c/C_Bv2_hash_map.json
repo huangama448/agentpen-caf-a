@@ -1,0 +1,39 @@
+{
+  "release_target": "1ee9dfc5921192790337f94361ea2109ca320d1a",
+  "source": "A_stage2_evidence.zip/logs/b_parquet_compatibility.json",
+  "mode": "B v2 original bytes checked against B manifest and A original digests. A local converted bytes unavailable. Fastparquet and Arrow reads matched exactly.",
+  "files": [
+    {
+      "path": "complexity/US_relevance.parquet",
+      "original_path": "deliverables/incoming/B_v2/original_tables/complexity/US_relevance.parquet",
+      "original_sha256": "681349e0313c11b4e7acda2ace5409baf44a8985d886f1df73bc301ce786fbfa",
+      "local_sha256": "0f0efb53a8c1bae74746b6398f40779083f901718aafbfaf507269cbbcc7f050",
+      "rows": 670123,
+      "all_columns_exactly_equal": true
+    },
+    {
+      "path": "complexity/US_p0.parquet",
+      "original_path": "deliverables/incoming/B_v2/original_tables/complexity/US_p0.parquet",
+      "original_sha256": "63ca6873dca87704ce402b50cb617fd48b37fdc476e86ba0c6e73239fd41d814",
+      "local_sha256": "b6e40d35c182993c0b912177f40b304816b21367ed343ff1c00168528640df49",
+      "rows": 670123,
+      "all_columns_exactly_equal": true
+    },
+    {
+      "path": "artifacts/US/complexity.parquet",
+      "original_path": "deliverables/incoming/B_v2/original_tables/artifacts/US/complexity.parquet",
+      "original_sha256": "9047fc9e324f8512a9a523e512e64196d795c073d25001d69c83e3bdcedd9216",
+      "local_sha256": "8da9ed71f1639dc0215ac80b2deea3c05f206e6947cc2716629a24e0083c2b4a",
+      "rows": 670123,
+      "all_columns_exactly_equal": true
+    },
+    {
+      "path": "artifacts/US/complexity_rho0.parquet",
+      "original_path": "deliverables/incoming/B_v2/original_tables/artifacts/US/complexity_rho0.parquet",
+      "original_sha256": "402815967da1b9cf3dd95969351d99e64615f5c7e107c7fb80caa8f1a8327ccb",
+      "local_sha256": "3322f82c46bd1bebd0f0f4f0367a9add41f4b9170dc7f1c8b687b3269e82c398",
+      "rows": 670123,
+      "all_columns_exactly_equal": true
+    }
+  ]
+}

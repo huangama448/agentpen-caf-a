@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "variant": "US-stocknet-rel8-aligned-v1",
+  "checks": {
+    "samples": {
+      "rows": 19413,
+      "splits": {
+        "train": 15568,
+        "val": 1577,
+        "test": 2268
+      },
+      "empty_news_windows": 0,
+      "coverage_lost_after_top10": 5886,
+      "exact_B_cohort": true,
+      "raw_price_recomputed": true,
+      "no_target_day_price_or_news": true,
+      "all_slots_and_rankings_verified": true,
+      "paired_views": true
+    },
+    "samples_b3": {
+      "rows": 19413,
+      "splits": {
+        "train": 15568,
+        "val": 1577,
+        "test": 2268
+      },
+      "empty_news_windows": 0,
+      "coverage_lost_after_top10": 13961,
+      "exact_B_cohort": true,
+      "raw_price_recomputed": true,
+      "no_target_day_price_or_news": true,
+      "all_slots_and_rankings_verified": true,
+      "paired_views": true
+    },
+    "samples_b5": {
+      "rows": 19413,
+      "splits": {
+        "train": 15568,
+        "val": 1577,
+        "test": 2268
+      },
+      "empty_news_windows": 3,
+      "coverage_lost_after_top10": 6415,
+      "exact_B_cohort": true,
+      "raw_price_recomputed": true,
+      "no_target_day_price_or_news": true,
+      "all_slots_and_rankings_verified": true,
+      "paired_views": true
+    }
+  },
+  "original_six_formal_tables_unchanged": true,
+  "data_only_no_models_loaded": true,
+  "inputs_outputs_sha256_verified": true
+}
