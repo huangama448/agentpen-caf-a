@@ -1,0 +1,20 @@
+{
+  "prereg": "a1c067724856db03bc7e6c2472342876ba09a55d",
+  "packages": {
+    "pandas": "3.1.2",
+    "torch": "2.14.0",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.3.2",
+    "pyarrow": "26.0.1",
+    "matplotlib": "3.10.5"
+  },
+  "sha256": {
+    "for_A/MANIFEST.json": "6e2ae61066b3d26ff3520f5335a8ced99f287b9ec4d9d5a688d303ed62724726",
+    "CAF_project/complexity/probe.py": "f783a0ab2134357eca57d22931481857442c9f013faae9a2f8f9adb8a35845cf",
+    "A_probe_ext/scripts/probe_ext.py": "5e3e4662bdb7b4ebc3d39dcc76df6526a0729a7555f16b6736ba46b307753d28",
+    "CAF_project/results/probe_auroc_US.csv": "ae1ea86cae61317073da1e99ceeb1a9b032008d9b123e32c5451c6481b87ebee",
+    "CAF_project/artifacts/US/complexity.parquet": "9047fc9e324f8512a9a523e512e64196d795c073d25001d69c83e3bdcedd9216",
+    "CAF_project/results/probe_auroc_CN.csv": "e723cafdf3f47395c6007018dc78c03f49ff4ae93e3f1291dda34f5bdb6bbf2f",
+    "CAF_project/artifacts/CN/complexity.parquet": "04069d6ffbb2fce797036e3574a9b366947caa1414057eddf75a2863e0711637"
+  }
+}

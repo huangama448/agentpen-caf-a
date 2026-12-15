@@ -1,0 +1,111 @@
+{
+  "alignment": {
+    "US": {
+      "D": {
+        "train": {
+          "ext": 5947,
+          "main": 1983
+        },
+        "val": {
+          "ext": 1987,
+          "main": 299
+        }
+      },
+      "flip": {
+        "train": {
+          "ext": 6000,
+          "main": 2000
+        },
+        "val": {
+          "ext": 2000,
+          "main": 300
+        }
+      },
+      "SE_P": {
+        "train": {
+          "ext": 6000,
+          "main": 2000
+        },
+        "val": {
+          "ext": 2000,
+          "main": 300
+        }
+      },
+      "SE_Q": {
+        "train": {
+          "ext": 5947,
+          "main": 1983
+        },
+        "val": {
+          "ext": 1987,
+          "main": 299
+        }
+      }
+    },
+    "CN": {
+      "D": {
+        "train": {
+          "ext": 5994,
+          "main": 1998
+        },
+        "val": {
+          "ext": 1999,
+          "main": 300
+        }
+      },
+      "flip": {
+        "train": {
+          "ext": 6000,
+          "main": 2000
+        },
+        "val": {
+          "ext": 2000,
+          "main": 300
+        }
+      },
+      "SE_P": {
+        "train": {
+          "ext": 6000,
+          "main": 2000
+        },
+        "val": {
+          "ext": 2000,
+          "main": 300
+        }
+      },
+      "SE_Q": {
+        "train": {
+          "ext": 5994,
+          "main": 1998
+        },
+        "val": {
+          "ext": 1999,
+          "main": 300
+        }
+      }
+    }
+  },
+  "reproduction": {
+    "US": {
+      "auroc": 0.9212626262626262,
+      "C": 0.01,
+      "expected": 0.921,
+      "train": 1983,
+      "val": 299,
+      "delta": 0.0002626262626261866
+    },
+    "CN": {
+      "auroc": 0.8818762661679912,
+      "C": 0.01,
+      "expected": 0.882,
+      "train": 1998,
+      "val": 300,
+      "delta": -0.00012373383200880994
+    }
+  },
+  "manifest": "6e2ae61066b3d26ff3520f5335a8ced99f287b9ec4d9d5a688d303ed62724726",
+  "probe": "f783a0ab2134357eca57d22931481857442c9f013faae9a2f8f9adb8a35845cf",
+  "sklearn": "1.9.1",
+  "python": "3.12.3",
+  "pass": true
+}
