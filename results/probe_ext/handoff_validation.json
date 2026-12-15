@@ -1,0 +1,151 @@
+{
+  "status": "complete_with_failed_S5_control",
+  "exports": [
+    {
+      "market": "US",
+      "target": "D",
+      "method": "lr_L27",
+      "rows": 2300,
+      "eval_n": 2282,
+      "auroc_of_export": 0.9115148026564243,
+      "sha256": "8f1e4e8a7de7ba82b6ee100f4f7251d578f51ac3d2f4a3b39de9e7e05e471df8"
+    },
+    {
+      "market": "US",
+      "target": "D",
+      "method": "mlp_L27",
+      "rows": 2300,
+      "eval_n": 2282,
+      "auroc_of_export": 0.9226359755792144,
+      "sha256": "135a00585b3467313c338374fe8193f06e0e839586c300dd7ffb7c16076154db"
+    },
+    {
+      "market": "US",
+      "target": "D",
+      "method": "surface",
+      "rows": 2300,
+      "eval_n": 2282,
+      "auroc_of_export": 0.5523242917487226,
+      "sha256": "c1d41c7968465cb018d0a1138f78ec228de3ad349084f0130c3c358990a4cf5f"
+    },
+    {
+      "market": "US",
+      "target": "D",
+      "method": "gte",
+      "rows": 2300,
+      "eval_n": 2282,
+      "auroc_of_export": 0.7702477617327659,
+      "sha256": "cd4489435bd9ba0db542834143f8de146b77c79479dcf5216fb45b778ad32ad7"
+    },
+    {
+      "market": "US",
+      "target": "flip",
+      "method": "lr_L27",
+      "rows": 2300,
+      "eval_n": 2300,
+      "auroc_of_export": 0.919469382285944,
+      "sha256": "a82daa7d1b04daf1fa49b78e72c2111655d315acedfdcb0a98b4d065bc429543"
+    },
+    {
+      "market": "US",
+      "target": "flip",
+      "method": "mlp_L27",
+      "rows": 2300,
+      "eval_n": 2300,
+      "auroc_of_export": 0.9392963620527938,
+      "sha256": "2976ff30100db653652eefacfee702da52779ada9a4901a113d8f6546a519555"
+    },
+    {
+      "market": "US",
+      "target": "flip",
+      "method": "surface",
+      "rows": 2300,
+      "eval_n": 2300,
+      "auroc_of_export": 0.564065535809996,
+      "sha256": "32390907e6fe8653d38f776b60c464391b21577a59c8e0ecfe83083aded65beb"
+    },
+    {
+      "market": "US",
+      "target": "flip",
+      "method": "gte",
+      "rows": 2300,
+      "eval_n": 2300,
+      "auroc_of_export": 0.7788967238375987,
+      "sha256": "5ddcb9f2c6a034821b5fa62c354efed28184bde0159d2c73cf5711c4af118833"
+    },
+    {
+      "market": "CN",
+      "target": "D",
+      "method": "lr_L27",
+      "rows": 2300,
+      "eval_n": 2298,
+      "auroc_of_export": 0.9096673449986631,
+      "sha256": "fe391c4611e2b443c5819a865857042d0c255fcbfc72d8247b50ec449ccc4b23"
+    },
+    {
+      "market": "CN",
+      "target": "D",
+      "method": "mlp_L27",
+      "rows": 2300,
+      "eval_n": 2298,
+      "auroc_of_export": 0.9146619975639465,
+      "sha256": "1659163b4ef37a53ba09e673294edf60d335493643fff5926ed8faddb0c160d6"
+    },
+    {
+      "market": "CN",
+      "target": "D",
+      "method": "surface",
+      "rows": 2300,
+      "eval_n": 2298,
+      "auroc_of_export": 0.5923486193220642,
+      "sha256": "9c71aee29e0f075faa407e0ee64068d61903c0d9a6b11eaea482cb848dc306cb"
+    },
+    {
+      "market": "CN",
+      "target": "D",
+      "method": "gte",
+      "rows": 2300,
+      "eval_n": 2298,
+      "auroc_of_export": 0.7379863751819613,
+      "sha256": "8bb5de70818b0b6fd0a45fb4600239274ddb23138b1308db1e6995a8186413ad"
+    },
+    {
+      "market": "CN",
+      "target": "flip",
+      "method": "lr_L27",
+      "rows": 2300,
+      "eval_n": 2300,
+      "auroc_of_export": 0.9236461953656557,
+      "sha256": "193379e49fdfcd60fc66bb4eb892e06ebb984510477d9e061fa713a8ffee54e1"
+    },
+    {
+      "market": "CN",
+      "target": "flip",
+      "method": "mlp_L27",
+      "rows": 2300,
+      "eval_n": 2300,
+      "auroc_of_export": 0.9274621503211913,
+      "sha256": "708bb22bbe281854ec47b53c60df5ee923785cbf05d2ce7a58370a650274f602"
+    },
+    {
+      "market": "CN",
+      "target": "flip",
+      "method": "surface",
+      "rows": 2300,
+      "eval_n": 2300,
+      "auroc_of_export": 0.6159974284859633,
+      "sha256": "d4f1f2c1aa01f0c7925cdb1657a68ab16b4a93d38652a531d76632d29167187f"
+    },
+    {
+      "market": "CN",
+      "target": "flip",
+      "method": "gte",
+      "rows": 2300,
+      "eval_n": 2300,
+      "auroc_of_export": 0.7695718495234601,
+      "sha256": "30d0a12480f1fb287ed2ddabf16a252c18a5ca6d370d7a514a0d5ec9e2bb50fa"
+    }
+  ],
+  "control_rows": 12,
+  "control_alarm": 4
+}
