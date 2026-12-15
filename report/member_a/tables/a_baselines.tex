@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{旧集上的重训比较（AUROC）。MLP 为三个种子的 AUROC 均值 $\pm$ 样本标准差；D 的 US/CN 实际训练 7934/7993 条，flip 各 8000 条。S5 单列于正文及附录。}
+\label{tab:a_baselines}
+\begin{tabular}{lllllllll}
+\toprule
+市场 & 目标 & $n$ & 置信度 & S1 LR & GTE LR & GTE MLP & L27 LR & L27 MLP \\
+\midrule
+US & $D$ & 2282 & 0.7396 & 0.5523 & 0.7236 & 0.7626$\,\pm\,$0.0016 & 0.9115 & 0.9186$\,\pm\,$0.0013 \\
+US & flip & 2300 & 0.7889 & 0.5641 & 0.7416 & 0.7734$\,\pm\,$0.0042 & 0.9195 & 0.9360$\,\pm\,$0.0007 \\
+CN & $D$ & 2298 & 0.8606 & 0.5923 & 0.7223 & 0.7296$\,\pm\,$0.0039 & 0.9097 & 0.9099$\,\pm\,$0.0024 \\
+CN & flip & 2300 & 0.8984 & 0.6160 & 0.7503 & 0.7629$\,\pm\,$0.0010 & 0.9236 & 0.9260$\,\pm\,$0.0026 \\
+\bottomrule
+\end{tabular}
+\end{table*}

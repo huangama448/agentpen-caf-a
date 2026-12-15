@@ -1,0 +1,47 @@
+% AI-assisted: ChatGPT/Codex assembled this A-only compilation preview.
+% This driver is NOT the team's main file. B owns global ordering and numbering.
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{acl}
+\usepackage[UTF8,fontset=fandol,scheme=plain]{ctex}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{etoolbox}
+\patchcmd{\thebibliography}{References}{参考文献}{}{}
+\title{成员 A 分节编译预览}
+\author{仅含 A 负责的正文与附录}
+\date{}
+\begin{document}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{图}
+\maketitle
+\noindent\textbf{预览说明。}本文件用于核查分节、图表与引用是否可编译，非完整小组论文。
+正文依据实验冻结提交 \texttt{b2d0c72}，不包含 B/C 负责的 3.1、4.3--4.5 等内容。
+本驱动中的计数器仅模拟合稿位置，正式合稿由 B 统一编号。
+
+\setcounter{section}{1}
+\input{report/member_a/sections/02_related}
+\section{方法}
+\setcounter{subsection}{1}
+\input{report/member_a/sections/032_probe}
+\section{实验}
+\input{report/member_a/sections/041_data}
+\input{report/member_a/sections/042_estimation}
+\setcounter{subsection}{5}
+\input{report/member_a/sections/046_failure}
+\label{a:mainend}
+
+\clearpage
+\begingroup\small
+\setlength{\bibsep}{0pt}
+\raggedbottom
+\bibliography{report/member_a/references_a}
+\endgroup
+\clearpage
+\appendix
+\input{report/member_a/sections/a_appendix}
+\end{document}

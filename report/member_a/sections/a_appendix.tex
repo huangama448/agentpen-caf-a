@@ -1,0 +1,127 @@
+% AI-assisted: ChatGPT/Codex 起草；B 在合稿中统一调用 \appendix 和编号。
+\section{补充结果与统计口径}
+\label{app:a_results}
+
+\paragraph{有效数与独立复验。}
+表~\ref{tab:a_counts_detail}按原时期标签细分有效数。
+新集与旧集的身份由 \texttt{tag} 判定；\texttt{split} 只标识原日历时期，不等于本轮训练与测试用途。
+表~\ref{tab:a_retest_full}为不重训原探针的八组独立复验，主文重训结果不可与其混合统计。
+各组原始打分、训练配置和标题列表保存在冻结结果目录。
+
+\input{report/member_a/tables/a_counts_detail}
+\input{report/member_a/tables/a_retest_full}
+\input{report/member_a/tables/a_transfer_full}
+\input{report/member_a/tables/a_control_full}
+
+\paragraph{Holm 校正。}
+\label{app:a_holm}
+对每个评估子集，分别将四目标、三层、两市场的 24 个配置与三种比较组成 72 项家族，使用 Holm 方法控制家族错误率\citep{a_holm1979}，阈值为 0.05。
+原验证子集与主集重叠，作为补充家族单独校正。
+设观测 AUROC 差为 $\Delta$，配对重抽差为 $\Delta_b^*$，事后计算双侧中心化自助法估计
+\[
+ p=\frac{1+\sum_{b=1}^{2000}\mathbf{1}\{|\Delta_b^*-\Delta|\geq|\Delta|\}}{2001}.
+\]
+再将 $p$ 排序，计算单调化的 Holm 校正值。
+其最小可达 $p$ 为 $1/2001$，故数字精度不能理解为连续精确检验；校正结论依赖自助法近似有效，不声称有限样本精确控制。
+原 95\% 区间是逐项百分位区间，未作多重区间校正，不保证 72 项同时覆盖。
+表中同时给出每种比较单独组成 24 项家族的敏感性结果，正文结论以整体 72 项校正为准。
+原表中唯一 MLP 逐项显著低于 LR 的配置为 CN、$\mathrm{SE}_{Q}$、L34，差值为 ${-}0.0158$ [${-}0.0284$, ${-}0.0038$]；
+整体 Holm 后 $p=0.356322$，不再显著。
+主集 24 项 MLP--LR 比较中，四项校正后显著提高，未观察到校正后显著降低。
+这些检验的单位为标题，未另外按股票、日期或重复新闻事件聚类，区间解释受相依性限制。
+
+\input{report/member_a/tables/a_holm_main}
+\input{report/member_a/tables/a_holm_val}
+
+\paragraph{A5 阈值敏感性。}
+在有效新集上以 $D$ 的 70 分位数定义高 $D$，比较时仍使用 $10^{-6}$ 容差，不随机打破并列以凑满 30\%。
+US 新阈值为 0.06500334，有效训练 7934 条中正例 2264 条（约 28.5\%），
+重训 L27 LR 在旧集 AUROC 为 0.9219，置信度为 0.7856。
+CN 分位数仍为原阈值 0.00770797，7993 条中正例 2244 条（约 28.1\%），标签没有改变；
+其 LR 为 0.9097、置信度为 0.8606，不能作为有效阈值扰动检验。
+US 两种标签定义下的 AUROC 也不应直接作等标签配对差值，A5 仅作附录描述。
+
+\input{report/member_a/tables/a_a5}
+\input{report/member_a/tables/a_failure_full}
+
+\section{复现命令与环境}
+\label{app:a_reproduce}
+
+实验登记分别为原扩展实验提交 \texttt{a1c0677} 和补充对照提交 \texttt{bef9e88}，
+本章引用的结果冻结在 \texttt{b2d0c72}，分支为 \texttt{a/probe-ext}。
+报告源码提交另见随包清单，不将其伪装成事前登记。
+原环境为 Python 3.12.3、PyTorch 2.14.0+cu130、scikit-learn 1.9.1、NumPy 2.3.2；
+S1、S3、S5 与 A5 在本地 CPU 运行，版本见表~\ref{tab:a_environment}。
+原始 L27 结果和本地新增基线不来自完全相同软件环境，该差异保留披露。
+先前本地临时重建的 $D$ 分数未作为正式 U1 交付。
+原环境重建对已知行的 MLP 最大误差低于 $3.2\!\times\!10^{-8}$、LR 低于 $1.4\!\times\!10^{-7}$，经核对后才补齐原未打分行。
+
+\input{report/member_a/tables/a_environment}
+
+以下命令在仓库根目录执行，\texttt{for\_A} 包含两市场精简隐藏矩阵、标签和原校验清单；
+\texttt{CAF\_project} 为 B 原工程，提供原探针实现、阈值 CSV、复杂度及对齐核验文件。
+重现扩展实验时使用新的输出目录，先确认第 0 步通过。
+\begingroup\scriptsize
+\begin{verbatim}
+python scripts/probe_ext.py --experiment 0
+python scripts/probe_ext.py --experiment all
+\end{verbatim}
+\endgroup
+默认路径对应服务器上并列的 \texttt{A\_probe\_ext}、\texttt{for\_A}、\texttt{CAF\_project}；
+其他布局用 \texttt{--input}、\texttt{--project} 和 \texttt{--output} 指定。
+S1、S3、S5 等补充入口使用相同参数名，但输出固定为当前仓库的结果目录；应在独立副本中复现，以免覆盖冻结文件。
+\begingroup\scriptsize
+\begin{verbatim}
+python scripts/probe_ext.py --experiment S1
+python scripts/probe_ext.py --experiment S3
+python scripts/probe_ext.py --experiment S5
+python scripts/probe_ext.py --experiment A5
+python scripts/probe_ext.py --experiment A6
+python scripts/probe_ext.py --experiment A7
+python scripts/probe_ext.py --experiment report
+python scripts/probe_holm.py
+python scripts/check_ablation_handoff.py --final
+\end{verbatim}
+\endgroup
+S5 的正常入口按预登记阈值遇到警报即停。
+\texttt{complete\_control\_diagnostic.py} 用于本次警报排查后补齐固定种子，仅生成诊断，不自动通过控制。
+\texttt{check\_ablation\_handoff.py} 复核 16 份分数及打分口径，其完成状态不等于科学验收通过。
+标注抽样可由包内标题 ID 列表精确重建；本分节不推断未在 A 交付中记录的 B 标注调用成本或额外抽样种子。
+数据来源为 CMIN 官方仓库，所附许可证副本为 MIT；提交子集时应保留来源与许可，并另行核对原新闻内容的使用条件。
+
+\section{AI 使用记录与成员分工}
+\label{app:a_ai}
+
+本节只记录 A 环节中实际发生的 ChatGPT/Codex 使用，自动校验不写作人工签认。
+组员仍需理解并审查最终代码和结论，B、C 的 AI 使用记录由其本人补充。
+
+\paragraph{案例一，数据对齐与用途核查。}
+AI 辅助起草隐藏状态与标签的对齐检查，核对清单 SHA256、矩阵行序、有限值及新旧标题互斥，并用原训练集复现 $D$ 探针。
+US/CN 的复现 AUROC 为 0.921263/0.881876，见 \texttt{gate.json}。
+未采纳直接把 \texttt{split} 当成本轮训练测试集的解释，改用 \texttt{tag} 区分新旧集，并披露时期重叠。
+
+\paragraph{案例二，比较口径与多重检验。}
+AI 辅助生成结果表，但早期摘要只强调点估计，未充分报告重训探针相对置信度的比较。
+按 B 反馈从原始预测复算 AUROC、逐项配对区间和中心化自助法 $p$，形成 \texttt{table\_main\_holm.md}。
+校正后 CN flip 的增量仍显著，而 CN、$\mathrm{SE}_{Q}$、L34 的 MLP 下降不再显著。
+未采纳只凭 AUROC 超过 0.9 判断增量价值的做法，统一在同一 cohort 比较基线。
+
+\paragraph{案例三，跨环境重建。}
+AI 辅助补齐缺失标签标题的预测时，本地重建不能完全复现原逐条概率。
+未采纳只因参数相同就将本地补分与原打分混接的做法。
+改用冻结参数在原服务器重建，对已知行逐条比较通过后统一替换 $D$ 的交接文件，校验见 \texttt{original\_env\_check}。
+版本差异先作为假设保留，未将其直接写为已证明的唯一原因。
+
+\paragraph{案例四，控制警报与解释边界。}
+AI 辅助执行 S5，并在警报后检查数据 ID、重复向量、标签打乱、随机初始化及测试标签置换。
+没有把补跑完毕等同于控制通过，也没有把单种子 AUROC 偏高直接认定为泄漏。
+未通过控制的状态和全部预定结果保留在 \texttt{control\_diagnosis.md} 与基线表。
+本轮写作还回查语义熵探针原文，确认 TBG 已被研究，未把生成前位置作为本项目首次提出的设计。
+
+\paragraph{分工及可核验贡献。}
+A 负责原始数据整理、样本接口、探针扩展与本轮对照复核，以及本包列出的中文分节、图表与引用核查。
+B 负责行为标签、语义熵与 $D$ 定义、标注和按需思考队列，并整合报告主文件与编号；
+C 负责 CAF 及下游实验，其相关结果不在本分节代写。
+共同工作包括任务设计、交接接口、结果复核和答辩准备。
+B 已明确确认 16 份分数接入队列，但这不代表其已签认全部源代码、AI 产出或 S5 结论。
+成员姓名、全组提交清单与 B/C 的 AI 案例由 B 合稿时补充。

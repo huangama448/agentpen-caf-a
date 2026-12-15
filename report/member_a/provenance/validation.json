@@ -1,0 +1,20 @@
+{
+  "frozen_result_files_sha256": 336,
+  "text_files_matching_after_CRLF_to_LF_only": 0,
+  "result_base_commit": "b2d0c72dc200e880926a1544013093f846100398",
+  "independent_retests_recomputed": 8,
+  "main_and_validation_records_recomputed": 48,
+  "surface_and_gte_tasks_recomputed": 4,
+  "transfer_records_recomputed": 8,
+  "learning_records_aggregations": 24,
+  "holm_rows_independently_recomputed": 144,
+  "S5_status": "failed_control_preserved",
+  "unchanged_U1_files_validated": 16,
+  "bibtex_entries": 16,
+  "related_work_citations": 13,
+  "section_fragments": 6,
+  "unique_labels": 26,
+  "latex_compilation": "passed_no_undefined_missing_glyph_or_overfull_hbox",
+  "scientific_status": "report_complete_with_failed_S5_control",
+  "whole_team_page_limit": "B_must_check_after_merging"
+}

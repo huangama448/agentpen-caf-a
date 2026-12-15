@@ -1,0 +1,33 @@
+{
+  "teacher_files": {
+    "深度学习期末大作业说明.pdf": "3b43c0fc4896d17e4c245c1652004ed12d29d9d5ac9fd93c2dc9c39492f19ef3",
+    "深度学习课程大作业要求v2.pdf": "aae001ecf66caa50f13f20eb2607dc0ac6fe48bf05a6891c1f75d6590c1ab35a",
+    "acl_cn_template.zip": "2cb9205759a49ea70c6608a5f93e5ddcf0f147988310f3bd43e534e91cc2407b"
+  },
+  "body_limit": 8,
+  "body_limit_excludes": [
+    "references",
+    "appendices"
+  ],
+  "a_preview_pages": 11,
+  "a_body_with_floats_pages": 4,
+  "a_references_pages": 1,
+  "a_appendix_pages": 6,
+  "layout_review": "AI visual inspection of rendered pages; not a member manual sign-off",
+  "final_team_check": "B must recheck after merging all chapters",
+  "requirements_covered": [
+    "Chinese ACL XeLaTeX section sources",
+    "13 related-work papers and 16 BibTeX entries",
+    "2 markets and confidence/surface/GTE/probe comparisons",
+    "4 observed failure cases with hypothetical explanations",
+    "reproduction commands and source hashes",
+    "4 real AI-use cases including non-adopted suggestions",
+    "member duties and experimental commit identifiers"
+  ],
+  "remaining_for_team": [
+    "complete report and global numbering",
+    "member names and individual AI records",
+    "member review of AI-generated code and prose",
+    "full-team body length and other members results"
+  ]
+}
