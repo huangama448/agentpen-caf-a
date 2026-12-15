@@ -3,6 +3,10 @@ import argparse, csv, hashlib, json, os, sys, time, subprocess, platform
 from pathlib import Path
 for key in ('OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','OMP_NUM_THREADS','NUMEXPR_NUM_THREADS'):
     os.environ[key]='1'
+if '--experiment' in sys.argv and sys.argv[sys.argv.index('--experiment')+1] in ('S1','S3','S5','A5','A6','A7','report'):
+    from probe_ablation import main
+    main()
+    sys.exit(0)
 import numpy as np
 import pandas as pd
 import sklearn
@@ -328,3 +332,4 @@ def learning():
     fig.savefig(O/'learning_curve.png',dpi=200);plt.close(fig)
 if a.experiment in ('3','all'):transfer()
 if a.experiment in ('4','all'):learning()
+
