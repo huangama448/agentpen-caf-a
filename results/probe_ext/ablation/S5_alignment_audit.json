@@ -1,0 +1,12 @@
+{
+  "shuffled_label_probe_auroc": 0.5087253626394915,
+  "true_label_probe_auroc": 0.8911954719872137,
+  "changed_labels": 2820,
+  "training_rows": 8000,
+  "training_test_overlap": 0,
+  "exclude_exact_vector_duplicates": {
+    "n": 2293,
+    "mlp": 0.7508975947637657,
+    "lr": 0.5091168091168091
+  }
+}
