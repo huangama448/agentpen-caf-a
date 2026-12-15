@@ -1,0 +1,32 @@
+{
+  "best_epoch": 16,
+  "epochs_run": 26,
+  "splits": {
+    "val": {
+      "acc": 0.5203007518796993,
+      "mcc": 0.05216498714336788,
+      "f1": 0.3720472440944882,
+      "predicted_up_ratio": 0.2586466165413534,
+      "degenerate_warning": false,
+      "samples": 1330,
+      "tn": 503,
+      "fp": 155,
+      "fn": 483,
+      "tp": 189,
+      "batch_eval_ms_per_sample": 0.30058283232768673
+    },
+    "test": {
+      "acc": 0.519087754090233,
+      "mcc": 0.034168995572291354,
+      "f1": 0.40197287299630086,
+      "predicted_up_ratio": 0.31284085275161133,
+      "degenerate_warning": false,
+      "samples": 2017,
+      "tn": 721,
+      "fp": 305,
+      "fn": 665,
+      "tp": 326,
+      "batch_eval_ms_per_sample": 0.48724008428812926
+    }
+  }
+}
