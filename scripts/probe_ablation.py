@@ -19,6 +19,8 @@ O=ROOT/'results/probe_ext'
 D=O/'preds'
 CACHE=O/'ablation'
 CACHE.mkdir(exist_ok=True)
+def sha256_file(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+
 def read(p):return json.loads(p.read_text(encoding='utf8'))
 def save(p,data):p.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
 def report(*args):print(time.strftime('%T') if False else time.strftime('%H:%M:%S'),*args,flush=True)
@@ -136,7 +138,7 @@ def gte(m):
 def main():
     global P,F
     p=argparse.ArgumentParser()
-    p.add_argument('--experiment',required=True)
+    p.add_argument('--experiment',required=True,choices=['S1','S3','S5','A5','A6','A7','report'])
     p.add_argument('--project',type=Path,default=ROOT.parent.parent)
     p.add_argument('--input',type=Path,default=ROOT.parent/'for_A')
     p.add_argument('--market',choices=['US','CN'])
@@ -223,22 +225,20 @@ def hidden(m,mode):
         x,test=np.split(v,[len(a)])
         truth=old(m,t)
         if mode=='A6':
-            f=truth.copy()
-            if t=='D':
-                cfg=read(D/f'{m}_D_L27.json')
-                miss=b.index.difference(f.index)
-                assert len(miss)==dict(US=18,CN=2)[m]
-                extra=test
-                gap=pd.DataFrame(index=b.index)
-                gap['lr'],_=lr(x,a.y.to_numpy(),extra,cfg['C'])
-                gap[['mlp0','mlp1','mlp2']],_=mlps(x,a.y.to_numpy(),extra,'fill',[0,1,2],cfg)
-                gap.to_csv(CACHE/f'gap_{m}.csv')
-                f=gap
-                original=truth[['mlp0','mlp1','mlp2']].mean(axis=1)
-                recon=gap.loc[truth.index,['mlp0','mlp1','mlp2']].mean(axis=1)
-                save(CACHE/f'rebuild_{m}.json',dict(mlp_max_abs=float(abs(original-recon).max()),mlp_correlation=float(np.corrcoef(original,recon)[0,1]),lr_max_abs=float(abs(truth.lr-gap.loc[truth.index,'lr']).max()),original_mlp=float(auc(truth.y,original)),rebuilt_mlp=float(auc(truth.y,recon)),original_lr=float(auc(truth.y,truth.lr)),rebuilt_lr=float(auc(truth.y,gap.loc[truth.index,'lr']))))
-            put('lr_L27',m,t,f.lr)
-            put('mlp_L27',m,t,f.filter(like='mlp').mean(axis=1))
+            if t=='flip':
+                f=truth.copy()
+                put('lr_L27',m,t,f.lr)
+                put('mlp_L27',m,t,f.filter(like='mlp').mean(axis=1))
+            else:
+                folder=O/'original_env_check'
+                meta=read(folder/'environment_check.json')
+                check=meta['markets'][m]
+                assert check['pass_check'] and max(check['max_abs'].values())<1e-5
+                for method in ('lr_L27','mlp_L27'):
+                    file=folder/f'{method}_D_{m}.parquet'
+                    assert sha256_file(file)==dict(line.split('  ',1)[::-1] for line in (folder/'SHA256SUMS.txt').read_text().splitlines())[file.name]
+                    f=pd.read_parquet(file).set_index('hid')
+                    put(method,m,t,f.score)
         if mode=='S5':
             scores=[]
             for rep in range(3):
@@ -262,7 +262,7 @@ def hidden(m,mode):
 
 
 def tables():
-    rows=[];gaps=[];ctl=[];top=[];partial=False
+    rows=[];gaps=[];ctl=[];top=[];partial=False;control_alarm=False
     def load(name,ids):
         f=pd.read_csv(CACHE/(name+'.csv'),index_col='hid',float_precision='round_trip')
         assert len(f)==2300 and f.index.is_unique
@@ -290,7 +290,8 @@ def tables():
                     h=load(f'shuffle_{m}_{t}_{r}',i)
                     c.append([auc(y,h.lr),auc(y,h[f'mlp{r}'])])
                     ctl.append([m,t,r,*[f'{s:.4f}' for s in c[-1]]])
-                assert np.max(c)<=.55 and np.mean(c,axis=0).max()<=.53
+                # Preserve all failed controls after the registered alarm; diagnostic collection only.
+                control_alarm = control_alarm or np.max(c)>.55 or np.mean(c,axis=0).max()>.53
                 controls=[f'{w.mean():.4f} ± {w.std(ddof=1):.4f}' for w in np.array(c).T]
             else:partial=True
             rows.append([m,t,len(q),*[fmt(k) for k in keys],*controls])
@@ -305,6 +306,7 @@ def tables():
     lines+=tab('市场|目标|测试数|置信度|S1 LR|S3 GTE LR|S3 GTE MLP|L27 LR|L27 MLP|S5 LR|S5 MLP',rows)
     lines+=['','## L27 相对各项基线的增量','','差值为探针减对照，正数表示探针更高。方括号为标题级配对自助法 95% 区间，种子 0，重抽 2000 次，逐项未作多重校正。每次抽样先分别计算各训练种子的 AUROC 再平均。区间包含零即没有显著差异。']
     lines+=tab('市场|目标|对照|L27 LR 增量|L27 MLP 增量',gaps)
+    if control_alarm:lines+=['','**S5 触发事前登记警报，控制未通过。上述分数用于保留完整诊断，不能作为排除标签泄漏或证明探针有效的依据。原警报与排查见 control_diagnosis.md。**']
     if ctl:lines+=['','## 附录 · 随机标签控制']+tab('市场|目标|排列种子|LR|MLP',ctl)
     if top:lines+=['','## 附录 · 训练集 D 前 30% 阈值敏感性']+tab('市场|阈值|L27 LR|置信度',top)
     lines+=['','## 解释范围','','主表的 MLP 平均 AUROC 与交给 U1 的平均概率排序是两种统计量。输入来自同市场，时间有重叠。flip 包含无有效思考回复时的回退分布。原始分数只能衡量复杂度或改答的可预测性，不能代表改答正确或股价预测有效。']

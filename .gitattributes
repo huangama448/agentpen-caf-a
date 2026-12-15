@@ -1,0 +1,3 @@
+
+results/probe_ext/original_env_check/* -text
+*.parquet -text

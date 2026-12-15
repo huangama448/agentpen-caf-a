@@ -1,0 +1,74 @@
+[
+  {
+    "seed": 0,
+    "condition": "init",
+    "epochs": 0,
+    "auroc": 0.6801983535441511
+  },
+  {
+    "seed": 0,
+    "condition": "shuffled",
+    "epochs": 2,
+    "auroc": 0.7532692533163606
+  },
+  {
+    "seed": 0,
+    "condition": "constant_prior",
+    "epochs": 2,
+    "auroc": 0.548344227354951
+  },
+  {
+    "seed": 0,
+    "condition": "constant_half",
+    "epochs": 2,
+    "auroc": 0.4993677140560096
+  },
+  {
+    "seed": 1,
+    "condition": "init",
+    "epochs": 0,
+    "auroc": 0.611401664880075
+  },
+  {
+    "seed": 1,
+    "condition": "shuffled",
+    "epochs": 2,
+    "auroc": 0.5341413473134128
+  },
+  {
+    "seed": 1,
+    "condition": "constant_prior",
+    "epochs": 2,
+    "auroc": 0.573878006498727
+  },
+  {
+    "seed": 1,
+    "condition": "constant_half",
+    "epochs": 2,
+    "auroc": 0.5567073604783599
+  },
+  {
+    "seed": 2,
+    "condition": "init",
+    "epochs": 0,
+    "auroc": 0.6119538682500334
+  },
+  {
+    "seed": 2,
+    "condition": "shuffled",
+    "epochs": 2,
+    "auroc": 0.5013211007637679
+  },
+  {
+    "seed": 2,
+    "condition": "constant_prior",
+    "epochs": 2,
+    "auroc": 0.5496156036446469
+  },
+  {
+    "seed": 2,
+    "condition": "constant_half",
+    "epochs": 2,
+    "auroc": 0.5024820363794721
+  }
+]
