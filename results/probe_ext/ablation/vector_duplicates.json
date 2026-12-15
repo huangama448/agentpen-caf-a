@@ -1,0 +1,51 @@
+[
+  {
+    "train": "US_052701",
+    "test": "US_052979",
+    "same_text": true,
+    "train_text": "FORM 8.3 - ABBVIE INC",
+    "test_text": "FORM 8.3 - ABBVIE INC"
+  },
+  {
+    "train": "US_065485",
+    "test": "US_065545",
+    "same_text": true,
+    "train_text": "See what the IHS Markit Score report has to say about Automatic Data Processing Inc.",
+    "test_text": "See what the IHS Markit Score report has to say about Automatic Data Processing Inc."
+  },
+  {
+    "train": "US_175182",
+    "test": "US_175287",
+    "same_text": true,
+    "train_text": "BP (BP) Stock Sinks As Market Gains: What You Should Know",
+    "test_text": "BP (BP) Stock Sinks As Market Gains: What You Should Know"
+  },
+  {
+    "train": "US_199154",
+    "test": "US_199359",
+    "same_text": true,
+    "train_text": "See what the IHS Markit Score report has to say about Costco Wholesale Corp.",
+    "test_text": "See what the IHS Markit Score report has to say about Costco Wholesale Corp."
+  },
+  {
+    "train": "US_199987",
+    "test": "US_200562",
+    "same_text": true,
+    "train_text": "See what the IHS Markit Score report has to say about Costco Wholesale Corp.",
+    "test_text": "See what the IHS Markit Score report has to say about Costco Wholesale Corp."
+  },
+  {
+    "train": "US_344469",
+    "test": "US_348133",
+    "same_text": true,
+    "train_text": "See what the IHS Markit Score report has to say about JPMorgan Chase & Co.",
+    "test_text": "See what the IHS Markit Score report has to say about JPMorgan Chase & Co."
+  },
+  {
+    "train": "US_482316",
+    "test": "US_482454",
+    "same_text": true,
+    "train_text": "Analyst Report: Pfizer Inc.",
+    "test_text": "Analyst Report: Pfizer Inc."
+  }
+]
