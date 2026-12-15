@@ -228,12 +228,15 @@ def hidden(m,mode):
                 cfg=read(D/f'{m}_D_L27.json')
                 miss=b.index.difference(f.index)
                 assert len(miss)==dict(US=18,CN=2)[m]
-                extra=X[z.index.get_indexer(miss)]
-                gap=pd.DataFrame(index=miss)
+                extra=test
+                gap=pd.DataFrame(index=b.index)
                 gap['lr'],_=lr(x,a.y.to_numpy(),extra,cfg['C'])
                 gap[['mlp0','mlp1','mlp2']],_=mlps(x,a.y.to_numpy(),extra,'fill',[0,1,2],cfg)
                 gap.to_csv(CACHE/f'gap_{m}.csv')
-                f=pd.concat([f,gap])
+                f=gap
+                original=truth[['mlp0','mlp1','mlp2']].mean(axis=1)
+                recon=gap.loc[truth.index,['mlp0','mlp1','mlp2']].mean(axis=1)
+                save(CACHE/f'rebuild_{m}.json',dict(mlp_max_abs=float(abs(original-recon).max()),mlp_correlation=float(np.corrcoef(original,recon)[0,1]),lr_max_abs=float(abs(truth.lr-gap.loc[truth.index,'lr']).max()),original_mlp=float(auc(truth.y,original)),rebuilt_mlp=float(auc(truth.y,recon)),original_lr=float(auc(truth.y,truth.lr)),rebuilt_lr=float(auc(truth.y,gap.loc[truth.index,'lr']))))
             put('lr_L27',m,t,f.lr)
             put('mlp_L27',m,t,f.filter(like='mlp').mean(axis=1))
         if mode=='S5':

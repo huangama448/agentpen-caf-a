@@ -1,0 +1,54 @@
+{
+  "python": "3.12.0",
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "sklearn": "1.7.0rc1",
+  "torch": "2.5.1+cu121",
+  "files": {
+    "CN_hidden_L27.npy": "9bb91aa369576c841a02e69fd28f9c8f1180a102f95157a59149c8ddaf4e19d5",
+    "CN_labels.parquet": "97f51c8d5d6ff8561928a07350a1a12af51d072aebd9bd06b4e890f07b3da239",
+    "Loughran-McDonald_MasterDictionary_1993-2021.csv": "eb09382ee829f60c1f4cec990b8d83c0bacbae49a96f91d7d9e80c7229d2f723",
+    "MANIFEST.json": "6e2ae61066b3d26ff3520f5335a8ced99f287b9ec4d9d5a688d303ed62724726",
+    "US_hidden_L27.npy": "7c0a15f073fe4165c63264a5bff5a18b27a27a28bf6535d32a55e37afaf14ee3",
+    "US_labels.parquet": "995bd4c9595141d27dad60c4ef0d6452092a3039feb33513072807fd892e0b47"
+  },
+  "GTE_US": {
+    "identity": {
+      "model": "thenlper/gte-large",
+      "requested_revision": "main",
+      "resolved_revision": "4bef63f39fcc5e2d6b0aae83089f307af4970164",
+      "pooling": "attention-mask mean pooling then L2",
+      "max_length": 512,
+      "torch_version": "2.7.1+cu128",
+      "model_dtype": "float16",
+      "headline_hid_text_sha256": "a8fd260225d3c307398d8e0204363cc1214be49e9283dc35953c08019b1fb9a1",
+      "rows": 670123,
+      "dimension": 1024,
+      "dtype": "float16"
+    },
+    "completed_rows": 670123,
+    "elapsed_seconds": 701.1400650000141,
+    "status": "complete"
+  },
+  "preserved_US": 2282,
+  "GTE_CN": {
+    "identity": {
+      "model": "thenlper/gte-large-zh",
+      "requested_revision": "main",
+      "resolved_revision": "64c364e579de308104a9b2c170ca009502f4f545",
+      "pooling": "attention-mask mean pooling then L2",
+      "max_length": 512,
+      "torch_version": "2.7.1+cu128",
+      "model_dtype": "float16",
+      "headline_hid_text_sha256": "805a002684e46ef0cb7bf43923c768564508777e22283de24ec19acc0130e866",
+      "rows": 1340717,
+      "dimension": 1024,
+      "dtype": "float16"
+    },
+    "completed_rows": 1340717,
+    "elapsed_seconds": 2078.2463405000017,
+    "status": "complete"
+  },
+  "preserved_CN": 2298,
+  "U1_score_definition": "MLP three-seed probability mean; gte means GTE MLP; all 2300 old titles receive scores. D label missing rows are excluded from evaluation."
+}
