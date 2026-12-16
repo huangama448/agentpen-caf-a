@@ -1,0 +1,3 @@
+﻿market,step,n_items,n_calls,in_tokens,out_tokens,seconds,peak_mem_gb,hours,步骤,n_batches,n_headlines,final_selected,successful,selected_fallback,success_fraction,selected_truncation_reported,call_reduction_vs_one_per_title
+US,think_budget,34724,34724,3316240,20447764,2762.87,0.0,0.7674638888888888,按需思考,3,670123,33507,25280,8227,0.037724417756143276,0.242,0.9481826470662849
+CN,think_budget,67332,67332,5574821,32564530,3473.8199999999997,0.0,0.96495,按需思考,3,1340717,67038,61665,5373,0.04599404646916538,0.079,0.9497791107295575

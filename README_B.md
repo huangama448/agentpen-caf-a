@@ -1,5 +1,7 @@
 # 成员 B：大模型与复杂度 —— 代码与操作手册
 
+[查看 B 的等名额补验、成本表和 C 调用表说明](docs/b_explore/budget_review/README.md) · 冻结分数可在 CPU 上复跑。
+
 对应《研究方案_作业版》第 7 节、10.1（B4）、10.4 诊断 5、10.6、10.7、13.4。
 目录结构与 12.1 节一致，A 建好团队仓库后，把本文件夹里的 `llm/ complexity/ models/baseline_b4.py eval/{memory_test,diag_restate,llm_cost}.py tests/ scripts/` 原样拷进去。
 
