@@ -1,0 +1,23 @@
+{
+  "different_date": 0,
+  "different_direction": 0,
+  "different_return_gt_1e_8": 0,
+  "different_volume": 0,
+  "direction_uncheckable": 0,
+  "excluded_titles_by_ticker": {},
+  "files": 266551,
+  "input_titles": 1344781,
+  "interior_gaps": 0,
+  "invalid_norm": 300,
+  "invalid_y": 300,
+  "kept": 1344781,
+  "news_symbols": 300,
+  "price_rows": 270966,
+  "price_tickers": 300,
+  "raw_missing": 0,
+  "raw_symbols": 300,
+  "release_returns": 270366,
+  "source_commit": "3f571a53b81d8f3ea7b3afb9877bdbdbeae54c97",
+  "unpaired_prices": [],
+  "unpaired_titles": []
+}

@@ -1,0 +1,11 @@
+{
+  "dataset": "CMIN-US",
+  "n": 7882,
+  "keys_sha256": "e76651248f1b7c7b251044d5714ec3e8ed3e047a9070c0a0138d8a1f0a772cc3",
+  "data_sha256": "781e9e573201da0f7e6811229b61f2ca8e6cd15723b920ef8a48c2c54c54e71a",
+  "best_sha": "62964e632c9a31fbe3b502868364129367660e3a1af0a656b43c05da7c311c3a",
+  "uses_published_test_statistics": true,
+  "realized_return_screen": true,
+  "empty": 92,
+  "profile": "mapped_joint"
+}

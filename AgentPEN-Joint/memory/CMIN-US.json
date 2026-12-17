@@ -1,0 +1,24 @@
+{
+  "dataset": "CMIN-US",
+  "cut": 113,
+  "n": 6826,
+  "splits": [
+    5639,
+    478,
+    709
+  ],
+  "trained_cutoff_using": "training size only",
+  "news_assignment": "Next trading session; full active memory through T, membership uses last five sessions",
+  "persistent_memory": true,
+  "older_slots": 22269,
+  "different": 5376,
+  "different_test": 546,
+  "slots": 68260,
+  "cross": 24764,
+  "empty": 0,
+  "title_after_cut": 0,
+  "keys_sha256": "8749a58d2101163e7bda7f98203177beb624296d8f418353bb35dd21d6b3c763",
+  "data_sha256": "b782462921a1eabb3556b344bffd7122c9a6f5b4d96ae4b3f8ccadd3c2b3cab0",
+  "vec": 14386,
+  "chosen_sha": "fcdb80319ca1560367f32d4bfee35189edfc6af9032c6999ac523de30288cedf"
+}

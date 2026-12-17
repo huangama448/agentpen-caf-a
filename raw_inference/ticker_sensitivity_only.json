@@ -1,0 +1,146 @@
+{
+  "hyp00": {
+    "C-PJ": "C",
+    "CTA-PB": "DDpA",
+    "SPG-PJ": "SPG",
+    "WFC-PL": "WFC"
+  },
+  "hyp01": {
+    "C-PJ": "C",
+    "CTA-PB": "DDpA",
+    "SPG-PJ": "WFC",
+    "WFC-PL": "SPG"
+  },
+  "hyp02": {
+    "C-PJ": "C",
+    "CTA-PB": "SPG",
+    "SPG-PJ": "DDpA",
+    "WFC-PL": "WFC"
+  },
+  "hyp03": {
+    "C-PJ": "C",
+    "CTA-PB": "SPG",
+    "SPG-PJ": "WFC",
+    "WFC-PL": "DDpA"
+  },
+  "hyp04": {
+    "C-PJ": "C",
+    "CTA-PB": "WFC",
+    "SPG-PJ": "DDpA",
+    "WFC-PL": "SPG"
+  },
+  "hyp05": {
+    "C-PJ": "C",
+    "CTA-PB": "WFC",
+    "SPG-PJ": "SPG",
+    "WFC-PL": "DDpA"
+  },
+  "hyp06": {
+    "C-PJ": "DDpA",
+    "CTA-PB": "C",
+    "SPG-PJ": "SPG",
+    "WFC-PL": "WFC"
+  },
+  "hyp07": {
+    "C-PJ": "DDpA",
+    "CTA-PB": "C",
+    "SPG-PJ": "WFC",
+    "WFC-PL": "SPG"
+  },
+  "hyp08": {
+    "C-PJ": "DDpA",
+    "CTA-PB": "SPG",
+    "SPG-PJ": "C",
+    "WFC-PL": "WFC"
+  },
+  "hyp09": {
+    "C-PJ": "DDpA",
+    "CTA-PB": "SPG",
+    "SPG-PJ": "WFC",
+    "WFC-PL": "C"
+  },
+  "hyp10": {
+    "C-PJ": "DDpA",
+    "CTA-PB": "WFC",
+    "SPG-PJ": "C",
+    "WFC-PL": "SPG"
+  },
+  "hyp11": {
+    "C-PJ": "DDpA",
+    "CTA-PB": "WFC",
+    "SPG-PJ": "SPG",
+    "WFC-PL": "C"
+  },
+  "hyp12": {
+    "C-PJ": "SPG",
+    "CTA-PB": "C",
+    "SPG-PJ": "DDpA",
+    "WFC-PL": "WFC"
+  },
+  "hyp13": {
+    "C-PJ": "SPG",
+    "CTA-PB": "C",
+    "SPG-PJ": "WFC",
+    "WFC-PL": "DDpA"
+  },
+  "hyp14": {
+    "C-PJ": "SPG",
+    "CTA-PB": "DDpA",
+    "SPG-PJ": "C",
+    "WFC-PL": "WFC"
+  },
+  "hyp15": {
+    "C-PJ": "SPG",
+    "CTA-PB": "DDpA",
+    "SPG-PJ": "WFC",
+    "WFC-PL": "C"
+  },
+  "hyp16": {
+    "C-PJ": "SPG",
+    "CTA-PB": "WFC",
+    "SPG-PJ": "C",
+    "WFC-PL": "DDpA"
+  },
+  "hyp17": {
+    "C-PJ": "SPG",
+    "CTA-PB": "WFC",
+    "SPG-PJ": "DDpA",
+    "WFC-PL": "C"
+  },
+  "hyp18": {
+    "C-PJ": "WFC",
+    "CTA-PB": "C",
+    "SPG-PJ": "DDpA",
+    "WFC-PL": "SPG"
+  },
+  "hyp19": {
+    "C-PJ": "WFC",
+    "CTA-PB": "C",
+    "SPG-PJ": "SPG",
+    "WFC-PL": "DDpA"
+  },
+  "hyp20": {
+    "C-PJ": "WFC",
+    "CTA-PB": "DDpA",
+    "SPG-PJ": "C",
+    "WFC-PL": "SPG"
+  },
+  "hyp21": {
+    "C-PJ": "WFC",
+    "CTA-PB": "DDpA",
+    "SPG-PJ": "SPG",
+    "WFC-PL": "C"
+  },
+  "hyp22": {
+    "C-PJ": "WFC",
+    "CTA-PB": "SPG",
+    "SPG-PJ": "C",
+    "WFC-PL": "DDpA"
+  },
+  "hyp23": {
+    "C-PJ": "WFC",
+    "CTA-PB": "SPG",
+    "SPG-PJ": "DDpA",
+    "WFC-PL": "C"
+  }
+}

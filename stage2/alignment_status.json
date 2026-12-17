@@ -1,0 +1,8 @@
+{
+  "author_manifest_provided": false,
+  "direct_splits_matched": 0,
+  "status": "BLOCKED_MISSING_AUTHOR_KEYS",
+  "total_splits": 9,
+  "training_allowed": false,
+  "verified_author_rows": false
+}

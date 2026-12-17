@@ -1,0 +1,25 @@
+{
+  "AgentPEN-US": {
+    "public_rows": 124932
+  },
+  "CMIN-US": {
+    "public_rows": 848029,
+    "clean_rows": 670123,
+    "parse_failed": 0,
+    "q5": 426988,
+    "q7": 371354,
+    "q8": 247492,
+    "q9": 46808,
+    "q10": 9196
+  },
+  "CMIN-CN": {
+    "public_rows": 1344781,
+    "clean_rows": 1340717,
+    "parse_failed": 0,
+    "q5": 1109657,
+    "q7": 948650,
+    "q8": 813356,
+    "q9": 321779,
+    "q10": 171982
+  }
+}

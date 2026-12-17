@@ -1,0 +1,9 @@
+stock,paper_day,paper_duration,phrase,feeds_all,title_in_top10,matched_file_dates,strict_next,same_day,hid,headline,qwen,qwen_duration,routes_to_target,survives_to_T,five_day_top10,persistent_top10
+AAPL,2018-02-05,19,sets records with its best iphone,AAPL,False,2018-02-03,True,False,US_002060,Apple Sets Records With Its Best iPhone Ever,9,25.0,True,True,False,False
+AAPL,2018-02-06,30,new tax code will affect tech giants,AAPL,False,2018-02-05,True,False,US_002154,How the New Tax Code Will Affect Tech Giants’ Earnings,8,15.0,True,False,False,False
+AAPL,2018-02-06,28,38 billion tax bill,AAPL|CMCSA|CSCO|MSFT,False,2018-01-25|2018-02-05,True,False,US_002183,What’s Next for Apple after Paying a $38 Billion Tax Bill?,8,15.0,True,False,False,False
+AAPL,2018-02-07,17,robust says moody,AAPL,False,2018-02-06,True,False,US_002221,"Apple's Balance Sheet To Remain 'Robust,' Says Moody's",8,15.0,True,True,False,False
+AMZN,2018-02-06,25,swing into positive territory,AAPL|AMZN,False,2018-02-05,True,False,US_072323,"Apple, Amazon stocks bounce sharply to swing into positive territory",8,15.0,True,False,False,False
+BA,2018-02-01,28,apple boost dow,MSFT,False,,False,False,,,,,False,False,False,False
+FB,2018-02-21,30,facebook s stock now the next apple,AAPL|FB,False,2018-02-20,True,False,US_243549,Is Facebook&apos;s Stock Now The Next Apple?,8,15.0,False,False,False,False
+MSFT,2018-02-14,25,micron technology lam research and asml,AAPL|ASML|MSFT,False,2018-02-13,True,False,US_393083,"The Zacks Analyst Blog Highlights: Microsoft, Apple, Micron Technology, Lam Research and ASML Holding",8,15.0,False,False,False,False

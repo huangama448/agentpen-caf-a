@@ -1,0 +1,10 @@
+dataset,split,rule,n,up,down,paper_n,paper_up,paper_down,diff_n,diff_up,diff_down,match
+AgentPEN-US,train,agentpen_price_window,34212,17543,16669,4971,2569,2402,29241,14974,14267,False
+AgentPEN-US,dev,agentpen_price_window,3654,1694,1960,671,329,342,2983,1365,1618,False
+AgentPEN-US,test,agentpen_price_window,5568,2783,2785,984,562,422,4584,2221,2363,False
+CMIN-US,train,agentpen_price_window,79605,42234,37371,5633,2935,2698,73972,39299,34673,False
+CMIN-US,dev,agentpen_price_window,10812,5858,4954,586,327,259,10226,5531,4695,False
+CMIN-US,test,agentpen_price_window,15794,8333,7461,862,460,402,14932,7873,7059,False
+CMIN-CN,train,agentpen_price_window,197117,95099,102018,3506,1732,1774,193611,93367,100244,False
+CMIN-CN,dev,agentpen_price_window,28712,13898,14814,821,387,434,27891,13511,14380,False
+CMIN-CN,test,agentpen_price_window,43337,20055,23282,1040,431,609,42297,19624,22673,False

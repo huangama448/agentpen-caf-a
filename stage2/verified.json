@@ -1,0 +1,35 @@
+{
+  "AgentPEN-US": {
+    "boundary_count": 261,
+    "candidate_keys_sha256": "2faf1380c12e1b8fac29c16d418f92b7d1585a69518c16517fd951d18680f485",
+    "candidate_rows": 43434,
+    "independent_check": "passed",
+    "news_hids": 124932,
+    "repeated_key_rows": 0,
+    "tickers": 87,
+    "with_news": 28817,
+    "with_news_stocks": 77
+  },
+  "CMIN-CN": {
+    "boundary_count": 592,
+    "candidate_keys_sha256": "967d61139849687f99ff374ea9b1bd3af31c021352d41c612de1f4ace883f9c0",
+    "candidate_rows": 269166,
+    "independent_check": "passed",
+    "news_hids": 1344781,
+    "repeated_key_rows": 0,
+    "tickers": 300,
+    "with_news": 261953,
+    "with_news_stocks": 300
+  },
+  "CMIN-US": {
+    "boundary_count": 212,
+    "candidate_keys_sha256": "84214bd0209a5a1b9a3e2b957aa87d21ec3f1c20152828487cfb85e44248db21",
+    "candidate_rows": 106211,
+    "independent_check": "passed",
+    "news_hids": 848029,
+    "repeated_key_rows": 0,
+    "tickers": 106,
+    "with_news": 100831,
+    "with_news_stocks": 106
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "raw_titles": 213588,
+  "release_titles": 213588,
+  "raw_companies": 87,
+  "release_companies": 87,
+  "raw_days": 32934,
+  "release_days": 32934,
+  "different_days": 0,
+  "release_price": {
+    "stocks": 88,
+    "records": 108501,
+    "first": "2012-09-05",
+    "last": "2017-09-01",
+    "missing_return": 0
+  },
+  "years": {
+    "2013": 53,
+    "2014": 56776,
+    "2015": 68103,
+    "2016": 56,
+    "2024": 88579,
+    "2023": 21
+  },
+  "post2016_by_name": {
+    "JNJ": 13180,
+    "JPM": 10700,
+    "MRK": 12740,
+    "PCG": 8220,
+    "PG": 7500,
+    "SNP": 9280,
+    "SPLP": 8220,
+    "T": 13700,
+    "WFC": 5060
+  },
+  "sha256": "abd70aa697949b70b15e3de7af88847e21f30a81a66c7c05c86d0aa22f53d3c1"
+}

@@ -1,0 +1,32 @@
+{
+  "AgentPEN-US": {
+    "train_grid": 7618,
+    "continuous": 219,
+    "possible_train": 210,
+    "possible_train_dev": 0,
+    "possible_all": 0,
+    "eligible_up": 1972,
+    "eligible_other": 1947,
+    "log10_possible_test_subsets": 950.4728362911821
+  },
+  "CMIN-US": {
+    "train_grid": 122838,
+    "continuous": 1004,
+    "possible_train": 999,
+    "possible_train_dev": 0,
+    "possible_all": 0,
+    "eligible_up": 7987,
+    "eligible_other": 7156,
+    "log10_possible_test_subsets": 1432.996964884548
+  },
+  "CMIN-CN": {
+    "train_grid": 96474,
+    "continuous": 1091,
+    "possible_train": 1079,
+    "possible_train_dev": 0,
+    "possible_all": 0,
+    "eligible_up": 19873,
+    "eligible_other": 23057,
+    "log10_possible_test_subsets": 2120.8071110890055
+  }
+}

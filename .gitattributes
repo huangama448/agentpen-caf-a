@@ -1,0 +1,6 @@
+# Frozen CSV / source byte streams have recorded SHA-256 checksums.
+* -text
+*.npz binary
+*.gz binary
+*.parquet binary
+*.zip binary

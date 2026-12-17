@@ -1,0 +1,56 @@
+[
+  {
+    "dataset": "AgentPEN-US",
+    "threshold": 40,
+    "split": [
+      4989,
+      588,
+      979
+    ],
+    "checked_slots": 61067,
+    "future_titles": 0,
+    "label_free_membership": true,
+    "arms": [
+      "joint",
+      "price",
+      "text",
+      "swapped"
+    ]
+  },
+  {
+    "dataset": "CMIN-US",
+    "threshold": 113,
+    "split": [
+      5639,
+      478,
+      709
+    ],
+    "checked_slots": 68255,
+    "future_titles": 0,
+    "label_free_membership": true,
+    "arms": [
+      "joint",
+      "price",
+      "text",
+      "swapped"
+    ]
+  },
+  {
+    "dataset": "CMIN-CN",
+    "threshold": 110,
+    "split": [
+      3539,
+      1816,
+      1832
+    ],
+    "checked_slots": 71870,
+    "future_titles": 0,
+    "label_free_membership": true,
+    "arms": [
+      "joint",
+      "price",
+      "text",
+      "swapped"
+    ]
+  }
+]

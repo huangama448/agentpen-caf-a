@@ -1,0 +1,13 @@
+{
+  "random_tie_tests": 300,
+  "windows_checked": {
+    "AgentPEN-US_release": 750,
+    "CMIN-US_raw": 750,
+    "CMIN-US_release": 750,
+    "CMIN-CN_raw": 750,
+    "CMIN-CN_release": 750
+  },
+  "verified_cutoffs": 278,
+  "ap_overlap_with_previous_loader": 10401,
+  "verified": true
+}

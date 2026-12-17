@@ -1,0 +1,11 @@
+{
+  "model": "thenlper/gte-large",
+  "revision": "4bef63f39fcc5e2d6b0aae83089f307af4970164",
+  "model_sha256": "4b13b8593311201737b0acaa24f33c39e2d07953e5ba13fc6ff0c6242d13e1b5",
+  "device": "mps",
+  "torch": "2.14.0",
+  "texts": 434,
+  "headline_hid_text_sha256": "f774365dd73b7352ad52ca9f8160f0ed283fdc991d52f4b5adf87082fe79a25c",
+  "n": 434,
+  "seconds": 6.804778099060059
+}

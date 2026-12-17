@@ -1,0 +1,20 @@
+{
+  "dataset": "CMIN-US",
+  "cut": 113,
+  "n": 6826,
+  "splits": [
+    5639,
+    478,
+    709
+  ],
+  "trained_cutoff_using": "training size only",
+  "news_assignment": "file date -> next trading session strictly later; assigned sessions T-4..T",
+  "slots": 68255,
+  "cross": 21741,
+  "empty": 0,
+  "title_after_cut": 0,
+  "keys_sha256": "31c024fef3256853ac74b589158461dba671aba3543bc577fdbef0479bf616b2",
+  "data_sha256": "7074d1682aff5ad8fb12c7e35761ef6e09f5f7a2b270f5d361e8a9b4a5e518b7",
+  "vec": 24298,
+  "chosen_sha": "f1aca4d2cce8447c770f9d789cae2056af77999ee254d20ac08843d66ab54a68"
+}

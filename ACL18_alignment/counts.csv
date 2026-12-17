@@ -1,0 +1,10 @@
+rule,split,n,label,paper_more_tweets,paper_fewer_tokens,paper_changes_text,exact_price_boundary
+price,train,20339,10318,494,5659,5699,0
+price,dev,2555,1139,60,842,846,0
+price,test,3720,1908,87,1162,1166,0
+any,train,14187,7261,494,5659,5699,0
+any,dev,1871,846,60,842,846,0
+any,test,2632,1382,87,1162,1166,0
+strict,train,4987,2580,464,3241,3277,0
+strict,dev,656,320,53,467,469,0
+strict,test,1008,579,83,723,726,0

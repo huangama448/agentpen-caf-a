@@ -1,0 +1,24 @@
+{
+  "paper_sha256": "ccb872a28986a184d8acdb8e2a469c467051f194ce403c8e35091aafa969eadf",
+  "cloud_archive_sha256": "573711236efa8a69f26b763e24080bea7f791ce943171e2ff7de4668c4ee8f56",
+  "inputs": {
+    "AgentPEN-US": {
+      "source_rows": 124988,
+      "primary_matches": 61067,
+      "extended_matches": 64584,
+      "retrospective_raw_matches": 32160
+    },
+    "CMIN-US": {
+      "source_rows": 670123,
+      "primary_matches": 68255,
+      "extended_matches": 68260,
+      "retrospective_raw_matches": 36780
+    },
+    "CMIN-CN": {
+      "source_rows": 1340717,
+      "primary_matches": 71870,
+      "extended_matches": 71870,
+      "retrospective_raw_matches": 22580
+    }
+  }
+}

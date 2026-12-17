@@ -1,0 +1,24 @@
+{
+  "raw_titles": 1345135,
+  "release_titles": 1344781,
+  "raw_companies": 300,
+  "release_companies": 300,
+  "raw_days": 266624,
+  "release_days": 266551,
+  "different_days": 4349,
+  "raw_price": {
+    "stocks": 300,
+    "records": 270966,
+    "first": "2017-12-29",
+    "last": "2021-12-31",
+    "missing_return": 300
+  },
+  "release_price": {
+    "stocks": 300,
+    "records": 270366,
+    "first": "2018-01-03",
+    "last": "2021-12-31",
+    "missing_return": 0
+  },
+  "sha256": "ed6cf9b47905f7479ba1429419e87d66b42698228a5a056469dcc71ce4ed0986"
+}

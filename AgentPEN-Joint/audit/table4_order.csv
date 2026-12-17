@@ -1,0 +1,16 @@
+row,count,rank_first,paper_score,qwen,exact,decision_same
+1,102,64,10,8,False,True
+2,102,80,10,8,False,True
+3,102,72,3,2,False,True
+4,102,74,10,7,False,True
+5,102,87,10,8,False,True
+6,39,6,10,8,False,True
+7,39,29,3,2,False,True
+8,39,5,6,5,False,True
+9,39,7,10,9,False,True
+10,39,17,9,7,False,True
+11,68,67,8,8,True,True
+12,68,18,10,8,False,True
+13,68,33,10,7,False,True
+14,68,11,10,8,False,True
+15,68,63,3,2,False,True

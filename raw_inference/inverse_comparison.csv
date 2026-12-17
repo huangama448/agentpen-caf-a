@@ -1,0 +1,16 @@
+dataset,tier,view,axis,family,feature,k,price,split,n,up,down,paper_n,paper_up,paper_down,delta_n,l1,exact
+AgentPEN-US,release,literal,SN,reverse,sn_min,1,derived,train,4971,2569,2402,4971,2569,2402,0,0,True
+AgentPEN-US,release,literal,SN,reverse,sn_min,1,derived,dev,783,346,437,671,329,342,112,112,False
+AgentPEN-US,release,literal,SN,reverse,sn_min,1,derived,test,1032,579,453,984,562,422,48,48,False
+CMIN-US,raw,literal,SN,reverse,sn_min,1,derived,train,5633,2935,2698,5633,2935,2698,0,0,True
+CMIN-US,raw,literal,SN,reverse,sn_min,1,derived,dev,577,316,261,586,327,259,-9,13,False
+CMIN-US,raw,literal,SN,reverse,sn_min,1,derived,test,642,347,295,862,460,402,-220,220,False
+CMIN-US,release,literal,SN,reverse,sn_min,1,derived,train,5633,2935,2698,5633,2935,2698,0,0,True
+CMIN-US,release,literal,SN,reverse,sn_min,1,derived,dev,577,316,261,586,327,259,-9,13,False
+CMIN-US,release,literal,SN,reverse,sn_min,1,derived,test,635,341,294,862,460,402,-227,227,False
+CMIN-CN,raw,literal,SN,reverse,sn_min,1,derived,train,3506,1732,1774,3506,1732,1774,0,0,True
+CMIN-CN,raw,literal,SN,reverse,sn_min,1,derived,dev,1149,522,627,821,387,434,328,328,False
+CMIN-CN,raw,literal,SN,reverse,sn_min,1,derived,test,1179,592,587,1040,431,609,139,183,False
+CMIN-CN,release,literal,SN,reverse,sn_min,1,derived,train,3506,1732,1774,3506,1732,1774,0,0,True
+CMIN-CN,release,literal,SN,reverse,sn_min,1,derived,dev,1154,523,631,821,387,434,333,333,False
+CMIN-CN,release,literal,SN,reverse,sn_min,1,derived,test,1173,586,587,1040,431,609,133,177,False

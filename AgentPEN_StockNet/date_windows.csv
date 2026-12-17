@@ -1,0 +1,16 @@
+split,rule,n,up,down
+train,filename,7915,4086,3829
+train,has_later,1358,725,633
+train,only_later,1358,725,633
+train,remove_later_keep_filename,6557,3361,3196
+train,reject_if_later,6557,3361,3196
+dev,filename,1026,484,542
+dev,has_later,151,58,93
+dev,only_later,151,58,93
+dev,remove_later_keep_filename,875,426,449
+dev,reject_if_later,875,426,449
+test,filename,1460,792,668
+test,has_later,166,88,78
+test,only_later,166,88,78
+test,remove_later_keep_filename,1294,704,590
+test,reject_if_later,1294,704,590

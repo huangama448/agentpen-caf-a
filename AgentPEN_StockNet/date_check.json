@@ -1,0 +1,293 @@
+{
+  "counts": {
+    "raw_files": 32934,
+    "raw_date_lists_match": 32934,
+    "raw_dates_matching_multiset": 213588,
+    "raw_timestamp_count": 213588,
+    "only_current_or_earlier": 28410,
+    "only_later": 4524,
+    "unique_titles": 66216,
+    "unique_non_later_titles": 65940,
+    "stocks_w_later": 9
+  },
+  "by_created_year": {
+    "2013": 53,
+    "2014": 56776,
+    "2015": 68103,
+    "2016": 56,
+    "2024": 88579,
+    "2023": 21
+  },
+  "by_ticker": {
+    "AAPL": {
+      "records": 6664
+    },
+    "ABB": {
+      "records": 551
+    },
+    "ABBV": {
+      "records": 324
+    },
+    "AEP": {
+      "records": 1246
+    },
+    "AMGN": {
+      "records": 332
+    },
+    "AMZN": {
+      "records": 4442
+    },
+    "BA": {
+      "records": 5363
+    },
+    "BABA": {
+      "records": 1267
+    },
+    "BAC": {
+      "records": 3916
+    },
+    "BBL": {
+      "records": 107
+    },
+    "BCH": {
+      "records": 52
+    },
+    "BHP": {
+      "records": 402
+    },
+    "BP": {
+      "records": 645
+    },
+    "BRK-A": {
+      "records": 3148
+    },
+    "BSAC": {
+      "records": 14
+    },
+    "BUD": {
+      "records": 34
+    },
+    "C": {
+      "records": 2770
+    },
+    "CAT": {
+      "records": 1514
+    },
+    "CELG": {
+      "records": 160
+    },
+    "CHL": {
+      "records": 295
+    },
+    "CHTR": {
+      "records": 446
+    },
+    "CMCSA": {
+      "records": 1778
+    },
+    "CODI": {
+      "records": 24
+    },
+    "CSCO": {
+      "records": 1174
+    },
+    "CVX": {
+      "records": 1057
+    },
+    "D": {
+      "records": 130
+    },
+    "DHR": {
+      "records": 181
+    },
+    "DIS": {
+      "records": 7653
+    },
+    "DUK": {
+      "records": 198
+    },
+    "EXC": {
+      "records": 204
+    },
+    "FB": {
+      "records": 5983
+    },
+    "GD": {
+      "records": 1064
+    },
+    "GE": {
+      "records": 5858
+    },
+    "GMRE": {
+      "records": 10
+    },
+    "GOOG": {
+      "records": 1808
+    },
+    "HD": {
+      "records": 6112
+    },
+    "HON": {
+      "records": 542
+    },
+    "HRG": {
+      "records": 8
+    },
+    "HSBC": {
+      "records": 373
+    },
+    "IEP": {
+      "records": 68
+    },
+    "INTC": {
+      "records": 5446
+    },
+    "JNJ": {
+      "records": 13180,
+      "later": 13180
+    },
+    "JPM": {
+      "records": 10700,
+      "later": 10700
+    },
+    "KO": {
+      "records": 4496
+    },
+    "LMT": {
+      "records": 4105
+    },
+    "MA": {
+      "records": 459
+    },
+    "MCD": {
+      "records": 2664
+    },
+    "MDT": {
+      "records": 341
+    },
+    "MMM": {
+      "records": 2754
+    },
+    "MO": {
+      "records": 436
+    },
+    "MRK": {
+      "records": 12740,
+      "later": 12740
+    },
+    "MSFT": {
+      "records": 5965
+    },
+    "NEE": {
+      "records": 132
+    },
+    "NGG": {
+      "records": 119
+    },
+    "NVS": {
+      "records": 331
+    },
+    "ORCL": {
+      "records": 928
+    },
+    "PCG": {
+      "records": 8220,
+      "later": 8220
+    },
+    "PCLN": {
+      "records": 494
+    },
+    "PEP": {
+      "records": 1284
+    },
+    "PFE": {
+      "records": 1032
+    },
+    "PG": {
+      "records": 7500,
+      "later": 7500
+    },
+    "PICO": {
+      "records": 4
+    },
+    "PM": {
+      "records": 721
+    },
+    "PPL": {
+      "records": 190
+    },
+    "PTR": {
+      "records": 36
+    },
+    "RDS-B": {
+      "records": 2342
+    },
+    "REX": {
+      "records": 12
+    },
+    "SLB": {
+      "records": 189
+    },
+    "SNP": {
+      "records": 9280,
+      "later": 9280
+    },
+    "SNY": {
+      "records": 962
+    },
+    "SO": {
+      "records": 4541
+    },
+    "SPLP": {
+      "records": 8220,
+      "later": 8220
+    },
+    "SRE": {
+      "records": 191
+    },
+    "T": {
+      "records": 13700,
+      "later": 13700
+    },
+    "TM": {
+      "records": 4881
+    },
+    "TOT": {
+      "records": 2614
+    },
+    "TSM": {
+      "records": 222
+    },
+    "UL": {
+      "records": 388
+    },
+    "UN": {
+      "records": 50
+    },
+    "UNH": {
+      "records": 145
+    },
+    "UPS": {
+      "records": 774
+    },
+    "UTX": {
+      "records": 470
+    },
+    "V": {
+      "records": 729
+    },
+    "VZ": {
+      "records": 598
+    },
+    "WFC": {
+      "records": 5060,
+      "later": 5060
+    },
+    "WMT": {
+      "records": 4331
+    },
+    "XOM": {
+      "records": 1695
+    }
+  }
+}

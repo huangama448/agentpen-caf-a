@@ -1,0 +1,8 @@
+# Local replay and training, CPython 3.12.3. AutoDL training only needs torch and numpy.
+torch==2.14.0
+numpy==1.26.4
+pandas==2.2.2
+pyarrow==16.1.0
+scikit-learn==1.5.1
+# Needed only for regenerating the HTML research report
+Markdown>=3.5,<4

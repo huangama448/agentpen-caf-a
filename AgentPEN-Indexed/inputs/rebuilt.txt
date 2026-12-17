@@ -1,0 +1,3 @@
+AgentPEN-US 6632 matched {'size': {'dev': 697, 'test': 964, 'train': 4971}, 'sum': {'dev': 313, 'test': 534, 'train': 2569}}
+CMIN-US 7080 matched {'size': {'dev': 638, 'test': 809, 'train': 5633}, 'sum': {'dev': 341, 'test': 436, 'train': 2935}}
+CMIN-CN 5385 matched {'size': {'dev': 894, 'test': 985, 'train': 3506}, 'sum': {'dev': 399, 'test': 485, 'train': 1732}}

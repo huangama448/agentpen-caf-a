@@ -1,0 +1,20 @@
+{
+  "dataset": "AgentPEN-US",
+  "cut": 40,
+  "n": 6556,
+  "splits": [
+    4989,
+    588,
+    979
+  ],
+  "trained_cutoff_using": "training size only",
+  "news_assignment": "file date -> next trading session strictly later; assigned sessions T-4..T",
+  "slots": 61067,
+  "cross": 14688,
+  "empty": 9,
+  "title_after_cut": 0,
+  "keys_sha256": "41e8a91588296f8dc3ee54d25234a62251a156abacfe158132d9145ecc873c5b",
+  "data_sha256": "9a733965fa12914f05a1aa146b139c83cfbdd3824421f40d7e3585b3560b2056",
+  "vec": 13823,
+  "chosen_sha": "b511d0b5f3a543a704a1097af2891e73393236404dae368bb2c9a384c119ca8f"
+}

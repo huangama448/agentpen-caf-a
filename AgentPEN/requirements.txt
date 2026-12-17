@@ -1,0 +1,6 @@
+# Python 3.10+ with a PyTorch distribution compatible with your device
+numpy>=1.24,<3
+pandas>=2.0,<3
+pyarrow>=14
+torch>=2.2
+tzdata>=2023.3

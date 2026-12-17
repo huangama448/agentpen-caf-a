@@ -1,0 +1,19 @@
+{
+  "python": "3.12.3",
+  "platform": "darwin",
+  "packages": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.2",
+    "torch": "2.14.0",
+    "pyarrow": "16.1.0",
+    "pytest": "7.4.4",
+    "sklearn": "1.5.1"
+  },
+  "tests": "18 passed in 5.35s",
+  "device": "cpu",
+  "replay_sha256": {
+    "metrics.json": "9934c1e2c0e01e978d4f72cfb422d60b13cbd8690ea3b792287e149560dd0ffc",
+    "predictions.csv": "b5942724c5be4373d8c495e9efaf04508c17e6ded9fcd27564277a33e55fbf78",
+    "evidence.jsonl": "3d4478f4d358e672d670fdbfe75a6dbd7fa598989bf4f9ed6043110a993c103f"
+  }
+}

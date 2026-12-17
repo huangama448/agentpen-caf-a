@@ -1,0 +1,18 @@
+{
+  "AgentPEN-US": {
+    "rules": 391,
+    "rebuilt_keys": 6632,
+    "identical_rule_at_midpoint": true
+  },
+  "CMIN-CN": {
+    "rules": 1938,
+    "rebuilt_keys": 5385,
+    "identical_rule_at_midpoint": true
+  },
+  "CMIN-US": {
+    "rules": 2482,
+    "rebuilt_keys": 7080,
+    "identical_rule_at_midpoint": true
+  },
+  "checked_all": 4811
+}

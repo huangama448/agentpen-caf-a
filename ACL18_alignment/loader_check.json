@@ -1,0 +1,18 @@
+{
+  "splits": {
+    "test": 1008,
+    "dev": 656,
+    "train": 4987
+  },
+  "total": 6651,
+  "num_text_changes": 4472,
+  "changed_label_or_sid": 0,
+  "public_max_msgs_words": [
+    30,
+    40
+  ],
+  "paper_max_msgs_words": [
+    40,
+    30
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "different_date": 0,
+  "different_direction": 1,
+  "different_return_gt_1e_8": 62060,
+  "different_volume": 51,
+  "direction_uncheckable": 1,
+  "excluded_titles_by_ticker": {
+    "C": 9552,
+    "DDpA": 34,
+    "SPG": 3801,
+    "WFC": 10342
+  },
+  "files": 102175,
+  "input_titles": 871758,
+  "interior_gaps": 0,
+  "invalid_norm": 106,
+  "invalid_y": 106,
+  "kept": 848029,
+  "news_symbols": 110,
+  "price_rows": 106847,
+  "price_tickers": 106,
+  "raw_missing": 0,
+  "raw_symbols": 110,
+  "release_returns": 106212,
+  "source_commit": "3f571a53b81d8f3ea7b3afb9877bdbdbeae54c97",
+  "unpaired": 23729,
+  "unpaired_prices": [
+    "C-PJ",
+    "CTA-PB",
+    "SPG-PJ",
+    "WFC-PL"
+  ],
+  "unpaired_titles": [
+    "C",
+    "DDpA",
+    "SPG",
+    "WFC"
+  ]
+}

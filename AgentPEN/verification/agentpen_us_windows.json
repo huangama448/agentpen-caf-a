@@ -1,0 +1,26 @@
+{
+  "purged_boundaries": 174,
+  "invalid_price_windows": 0,
+  "dataset": "AgentPEN-US",
+  "price_tickers": 87,
+  "splits": {
+    "train": {
+      "candidate_windows": 34125,
+      "tickers": 87,
+      "up": 17506,
+      "paper_table1": 4971
+    },
+    "val": {
+      "candidate_windows": 3567,
+      "tickers": 87,
+      "up": 1646,
+      "paper_table1": 671
+    },
+    "test": {
+      "candidate_windows": 5481,
+      "tickers": 87,
+      "up": 2773,
+      "paper_table1": 984
+    }
+  }
+}

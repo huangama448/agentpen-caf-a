@@ -1,0 +1,46 @@
+{
+  "all_unknown_after": 112,
+  "all_unknown_before": 124930,
+  "excluded_tickers_by_count": {
+    "JNJ": 13180,
+    "JPM": 10700,
+    "MRK": 12740,
+    "PCG": 8220,
+    "PG": 7500,
+    "SNP": 9280,
+    "SPLP": 8220,
+    "T": 13700,
+    "WFC": 5060
+  },
+  "future_misfiled": 88600,
+  "input_sha256": "4046b4768e475b102a5dbba4dd68825d268b06304ba4ad9aa7b1369bc9ea5f46",
+  "input_titles": 213588,
+  "interior_gaps": 0,
+  "invalid_norm": 94,
+  "invalid_y": 94,
+  "kept_tickers": 78,
+  "kept_titles": 124932,
+  "missing_text_before_correction": [
+    "AGFS"
+  ],
+  "moved_to_earlier_utc": 62661,
+  "no_eligible_title_tickers": [
+    "AGFS",
+    "JNJ",
+    "JPM",
+    "MRK",
+    "PCG",
+    "PG",
+    "SNP",
+    "SPLP",
+    "T",
+    "WFC"
+  ],
+  "price_files_equal": 88,
+  "price_rows": 108592,
+  "price_tickers": 88,
+  "raw_files_verified": 32934,
+  "raw_missing": 3,
+  "same_day": 62327,
+  "vocab_sha256": "6c838c5c714a376b09c9f0cc38450bdacea4831441782888f013a90e5ac4bcd6"
+}

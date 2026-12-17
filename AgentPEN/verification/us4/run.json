@@ -1,0 +1,75 @@
+{
+  "args": {
+    "root": "data/US",
+    "output": "verification/us4",
+    "annotations": null,
+    "sample_index": null,
+    "target_scored": false,
+    "market": "CMIN",
+    "device": "cpu",
+    "threads": 3,
+    "epochs": 3,
+    "patience": 10,
+    "batch_size": 512,
+    "lr": 0.0001,
+    "threshold": 5,
+    "top_k": 10,
+    "heads": 4,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "draws": 0,
+    "val_only": true,
+    "checkpoint": null,
+    "residual": false,
+    "prior_only": false,
+    "final_prior": false,
+    "window_only": false,
+    "adjust_hilo": false,
+    "only_with_news": false
+  },
+  "data": {
+    "market": "CMIN",
+    "k": 10,
+    "threshold": 5,
+    "window_only": false,
+    "adjust_hilo": false,
+    "only_with_news": false,
+    "target_scored": false
+  },
+  "input_sha256": {
+    "prices": "630307e8966dda1e0c483668248b222dda5b7c7abb5bc4521ba82b89af6b7a9b",
+    "news": "b95e81883422356dcf928733b0668106c853b25b39ee5970bf2c239546bc0af2",
+    "scores": "c6689d8d18d24eab4fe108de9edc7199d13952908069acac3a6e5eeda280e6b7",
+    "index": "7d34c57fc025cda5a2fcc4a5391913fef355650754b5bf7974520b55c3da673a",
+    "embeddings": "e3f25f6adf60e88b09f27788a241ddef66d6d5560e4beaf76ff12402268a8360"
+  },
+  "audit": {
+    "purged_boundaries": 8,
+    "invalid_price_windows": 0,
+    "splits": {
+      "train": {
+        "rows": 3000,
+        "up": 1647,
+        "empty": 0
+      },
+      "val": {
+        "rows": 404,
+        "up": 215,
+        "empty": 0
+      },
+      "test": {
+        "rows": 596,
+        "up": 351,
+        "empty": 0
+      }
+    }
+  },
+  "torch": "2.14.0",
+  "python": "3.12.3 | packaged by conda-forge | (main, Apr 15 2024, 18:35:20) [Clang 16.0.6 ]",
+  "numpy": "1.26.4"
+}

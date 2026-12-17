@@ -1,0 +1,68 @@
+{
+  "AgentPEN-US": {
+    "source_tier": "release",
+    "split_by": "D",
+    "news_filter": "sn_min",
+    "minimum": 2,
+    "up_inclusive": 0.007050000000000001,
+    "down_inclusive": -0.006468,
+    "intervals": {
+      "train": [
+        "2014-01-01",
+        "2015-08-01"
+      ],
+      "dev": [
+        "2015-08-01",
+        "2015-10-01"
+      ],
+      "test": [
+        "2015-10-01",
+        "2016-01-01"
+      ]
+    }
+  },
+  "CMIN-US": {
+    "source_tier": "raw",
+    "split_by": "D",
+    "news_filter": "sn_calendar_min",
+    "minimum": 1,
+    "up_inclusive": 0.014592741484689475,
+    "down_inclusive": -0.014251736224462519,
+    "intervals": {
+      "train": [
+        "2018-01-01",
+        "2021-01-01"
+      ],
+      "dev": [
+        "2021-01-01",
+        "2021-06-01"
+      ],
+      "test": [
+        "2021-06-01",
+        "2022-01-01"
+      ]
+    }
+  },
+  "CMIN-CN": {
+    "source_tier": "raw",
+    "split_by": "T",
+    "news_filter": "work_T",
+    "minimum": 1,
+    "up_inclusive": 0.08604136026956677,
+    "down_inclusive": -0.06654625429511468,
+    "intervals": {
+      "train": [
+        "2018-01-01",
+        "2021-01-01"
+      ],
+      "dev": [
+        "2021-01-01",
+        "2021-06-01"
+      ],
+      "test": [
+        "2021-06-01",
+        "2022-01-01"
+      ]
+    }
+  }
+}

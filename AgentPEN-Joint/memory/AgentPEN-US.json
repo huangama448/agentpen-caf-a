@@ -1,0 +1,24 @@
+{
+  "dataset": "AgentPEN-US",
+  "cut": 40,
+  "n": 6556,
+  "splits": [
+    4989,
+    588,
+    979
+  ],
+  "trained_cutoff_using": "training size only",
+  "news_assignment": "Next trading session; full active memory through T, membership uses last five sessions",
+  "persistent_memory": true,
+  "older_slots": 20073,
+  "different": 5494,
+  "different_test": 808,
+  "slots": 64584,
+  "cross": 16684,
+  "empty": 0,
+  "title_after_cut": 0,
+  "keys_sha256": "785e3bb34d652a6e141fa7f1a472ba8e77e8c8ae2c656f21f5b8ed76d702b369",
+  "data_sha256": "19535ff1256337d19aaec28d0bc161b4906d8606ea0d3e7976831eb039a48755",
+  "vec": 10099,
+  "chosen_sha": "6e3e393721ab29982599b25b0cb9c49e7b03eba2171134f8c79440ebe22ca1b6"
+}

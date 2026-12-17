@@ -1,0 +1,16 @@
+table_row,paper_day,paper_score,prior_session,matched_dates,same,strict_next,strict_next_scores,matched_hids,example
+1,2018-02-20,10,2018-02-16,2018-02-17,0,1,8,US_002808,"Apple Loop: Apple Confirms Serious iPhone X Problem, MacBook Pro's Mistakes, iOS Development Slows"
+2,2018-02-20,10,2018-02-16,2018-02-18,0,1,8,US_002824,"Warren Buffett takes a big bite of Apple, dumps IBM (Video)"
+3,2018-02-20,3,2018-02-16,2018-02-18,0,1,2,US_002816,A former Google and Apple exec now teaches Stanford students to design products to make people happy
+4,2018-02-20,10,2018-02-16,2018-02-18,0,1,7,US_002818,Does the 6.1-inch LCD iPhone Replace iPhone 8 or iPhone 8 Plus?
+5,2018-02-20,10,2018-02-16,2018-02-19,0,1,8,US_002831,Apple Leak Reveals Significant iPhone Design Changes
+6,2018-02-21,10,2018-02-20,2018-02-20,0,1,8,US_002852,"Apple Inc. Stock Looks Cheap, but It Still Has Risks"
+7,2018-02-21,3,2018-02-20,2018-02-20|2018-02-21,1,1,2,US_002875,Spotify Is About to Start Making Hardware
+8,2018-02-21,6,2018-02-20,2018-02-20,0,1,5,US_002851,Alphabet Shares Rise on Google Pay Debut: Should Apple Be Worried?
+9,2018-02-21,10,2018-02-20,2018-02-20,0,1,9,US_002853,Apple Is Officially Taking Over the Watch Business
+10,2018-02-21,9,2018-02-20,2018-02-20,0,1,7,US_002863|US_002864,It&apos;s time to update your iPhone — Apple just fixed a big text message bug
+11,2018-02-22,8,2018-02-21,2018-02-21|2018-02-22,1,1,8,US_002952,Wireless Carriers Sold a Third of All Apple Watches in the U.S. Last Quarter
+12,2018-02-22,10,2018-02-21,2018-02-21,0,1,8,US_002903,Apple in Talks With Cobalt Mines to Secure Supply Chain
+13,2018-02-22,10,2018-02-21,2018-02-21,0,1,7,US_002918,"Facebook, Alphabet defy stock market dip as Apple, other Silicon Valley stocks fall"
+14,2018-02-22,10,2018-02-21,2018-02-21,0,1,8,US_002896,Apple OLED-Screen iPhone Production Plans Shrinking
+15,2018-02-22,3,2018-02-21,2018-02-21,0,1,2,US_002948,Why AT&T’s 5G Network Won’t Be Speeding Up Your Phone Anytime Soon

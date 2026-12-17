@@ -1,0 +1,55 @@
+{
+  "source": "https://github.com/Shuqi-li/AgentPEN-US",
+  "revision": "56dfd1ecc714ff903c7d6c4fc472e0a846be55cd",
+  "sha256": "b12714ffc9ed6a0f9f3f6162ef591a6672bc1cb85b5669ff6c348225c2770959",
+  "counts": {
+    "raw_rows": 213588,
+    "published_different_day": 151313,
+    "published_after_file_day": 88600,
+    "published_after_2015": 88656,
+    "outside_available_range": 88757,
+    "prices": 45227,
+    "headlines": 124831,
+    "price_symbols": 87,
+    "news_symbols": 78
+  },
+  "published_year_ny": {
+    "2013": 53,
+    "2014": 56776,
+    "2015": 68103,
+    "2016": 56,
+    "2023": 21,
+    "2024": 88579
+  },
+  "examples_after_file_day": [
+    {
+      "file": "tweet/raw/JNJ/2014-01-01.txt",
+      "line": 1,
+      "created_at": "Thu, 22 Aug 2024 02:21:00 GMT"
+    },
+    {
+      "file": "tweet/raw/JNJ/2014-01-01.txt",
+      "line": 2,
+      "created_at": "Fri, 23 Aug 2024 03:19:29 GMT"
+    },
+    {
+      "file": "tweet/raw/JNJ/2014-01-01.txt",
+      "line": 3,
+      "created_at": "Thu, 22 Aug 2024 22:05:37 GMT"
+    }
+  ],
+  "no_source_news": [
+    "AGFS",
+    "JNJ",
+    "JPM",
+    "MRK",
+    "PCG",
+    "PG",
+    "SNP",
+    "SPLP",
+    "T",
+    "WFC"
+  ],
+  "company_fallback": [],
+  "date_policy": "later of file date and New York publication day (add 1 if >=16:00)"
+}

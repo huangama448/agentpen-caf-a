@@ -1,0 +1,11 @@
+{
+  "dataset": "AgentPEN-US",
+  "n": 6623,
+  "keys_sha256": "0ecfeb8522a40c425ba1e80d25bde504b27adc3066e6ba332998ef2e2ab2ef03",
+  "data_sha256": "48cf90049ea5e4e0b4519bcb630048679f0a0e80c25c24c76a8de56cbcaf4d86",
+  "best_sha": "62964e632c9a31fbe3b502868364129367660e3a1af0a656b43c05da7c311c3a",
+  "uses_published_test_statistics": true,
+  "realized_return_screen": true,
+  "empty": 177,
+  "profile": "mapped_joint"
+}

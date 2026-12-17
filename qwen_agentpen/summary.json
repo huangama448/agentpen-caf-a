@@ -1,0 +1,119 @@
+{
+  "quality": {
+    "truncated": 21,
+    "not_standalone_json": 98,
+    "target_not_listed_exactly": 849
+  },
+  "archive": "20cd06745430e2dd33416f93528fd6e1beeb997857eaf4231258de32f84f9ab8",
+  "full": {
+    "headlines": 213588,
+    "parsed": 213588,
+    "relevant": 101357,
+    "avg_score_parsed": 4.6412,
+    "valid_duration": 213588
+  },
+  "by_date_status": {
+    "False": {
+      "headlines": 124988,
+      "parsed": 124988,
+      "relevant": 56983,
+      "avg_score_parsed": 4.5327,
+      "valid_duration": 124988
+    },
+    "True": {
+      "headlines": 88600,
+      "parsed": 88600,
+      "relevant": 44374,
+      "avg_score_parsed": 4.7943,
+      "valid_duration": 88600
+    }
+  },
+  "by_file_period": {
+    "dev": {
+      "headlines": 17860,
+      "parsed": 17860,
+      "relevant": 9363,
+      "avg_score_parsed": 4.9932,
+      "valid_duration": 17860
+    },
+    "outside": {
+      "headlines": 257,
+      "parsed": 257,
+      "relevant": 127,
+      "avg_score_parsed": 4.7237,
+      "valid_duration": 257
+    },
+    "test": {
+      "headlines": 26499,
+      "parsed": 26499,
+      "relevant": 13411,
+      "avg_score_parsed": 4.7998,
+      "valid_duration": 26499
+    },
+    "train": {
+      "headlines": 168972,
+      "parsed": 168972,
+      "relevant": 78456,
+      "avg_score_parsed": 4.579,
+      "valid_duration": 168972
+    }
+  },
+  "all": {
+    "distinct": {
+      "headlines": 159132,
+      "parsed": 159132,
+      "relevant": 76695,
+      "avg_score_parsed": 4.6783,
+      "valid_duration": 159132
+    },
+    "per_split": {
+      "dev": {
+        "samples": 697,
+        "with_relevant": 670,
+        "all_bins_have_relevant": 552,
+        "with_future": 132
+      },
+      "test": {
+        "samples": 964,
+        "with_relevant": 932,
+        "all_bins_have_relevant": 760,
+        "with_future": 148
+      },
+      "train": {
+        "samples": 4971,
+        "with_relevant": 4650,
+        "all_bins_have_relevant": 3736,
+        "with_future": 1109
+      }
+    }
+  },
+  "first30": {
+    "distinct": {
+      "headlines": 151534,
+      "parsed": 151534,
+      "relevant": 72739,
+      "avg_score_parsed": 4.6638,
+      "valid_duration": 151534
+    },
+    "per_split": {
+      "dev": {
+        "samples": 697,
+        "with_relevant": 670,
+        "all_bins_have_relevant": 552,
+        "with_future": 132
+      },
+      "test": {
+        "samples": 964,
+        "with_relevant": 932,
+        "all_bins_have_relevant": 760,
+        "with_future": 148
+      },
+      "train": {
+        "samples": 4971,
+        "with_relevant": 4650,
+        "all_bins_have_relevant": 3736,
+        "with_future": 1109
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "key_sha256": "ac1ba08013a7181a284189429b1b22a4419fc0189f92a538b81a5437fc28244a",
+  "samples": 6632,
+  "all_links": 298949,
+  "distinct_headlines": 159132,
+  "after_cap_links": 269918,
+  "after_cap_distinct_headlines": 151534,
+  "samples_with_future": 1389,
+  "splits": {
+    "train": 4971,
+    "test": 964,
+    "dev": 697
+  }
+}

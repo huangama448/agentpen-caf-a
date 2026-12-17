@@ -1,0 +1,50 @@
+{
+  "AgentPEN-US.npz": {
+    "sha256": "9a733965fa12914f05a1aa146b139c83cfbdd3824421f40d7e3585b3560b2056",
+    "bytes": 29060408
+  },
+  "CMIN-CN.npz": {
+    "sha256": "577bbc04b0640c0078fc02be12045f263a8869621715ee0b0492c20223a8a7db",
+    "bytes": 68736566
+  },
+  "CMIN-US.npz": {
+    "sha256": "7074d1682aff5ad8fb12c7e35761ef6e09f5f7a2b270f5d361e8a9b4a5e518b7",
+    "bytes": 50543988
+  },
+  "diagnostic-memory-AgentPEN-US.zip": {
+    "sha256": "6bf560082ed1ce698d4c7709d417a1b10243936f5fcfa374ca40d7e62d9c78e4",
+    "bytes": 19166553
+  },
+  "diagnostic-memory-CMIN-CN.zip": {
+    "sha256": "d56a8ddbacbeb4bfbf754231e04b239a4a5618614fb6c1d1413319514e82da4f",
+    "bytes": 58628849
+  },
+  "diagnostic-memory-CMIN-US.zip": {
+    "sha256": "a8929c0b91e6751528ab7871a8c74b212631f39ff66741053ceee4e633ae8423",
+    "bytes": 27266955
+  },
+  "diagnostic-retrospective-AgentPEN-US.zip": {
+    "sha256": "1b11a3b5a17aa309f38f5027306f81d075a4a35324ffe3e780728dad4f34e2ad",
+    "bytes": 11427838
+  },
+  "diagnostic-retrospective-CMIN-CN.zip": {
+    "sha256": "a38e93c1622730e9092f1a5894874069feaf0b41784a390a59dede39bd0f666c",
+    "bytes": 28870153
+  },
+  "diagnostic-retrospective-CMIN-US.zip": {
+    "sha256": "1f73fa7ddc2f3459d00198b636585f246c5bbe5bd9a59a46311748fba02ff584",
+    "bytes": 27952238
+  },
+  "diagnostic-supplements.zip": {
+    "sha256": "1a4cec65259bf67cd5364802705db20252e764a97f593cfa5975f1455acac7cc",
+    "bytes": 96784043
+  },
+  "joint-checkpoints.zip": {
+    "sha256": "6f3ea951ea8df715910a30768c27dcb312953fa159c1ef73841e74992b0f45a7",
+    "bytes": 25547089
+  },
+  "sample-rules-and-indices.zip": {
+    "sha256": "497222951db8426b1ef98b3361696f8e3994f4f9a1c6a8d6fa6b39553da31dd5",
+    "bytes": 110639
+  }
+}

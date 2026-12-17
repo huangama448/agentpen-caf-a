@@ -1,0 +1,7 @@
+# Versions used for the local checks. CPU-only wheels work for training.
+numpy>=1.26,<3
+torch==2.14.0
+# Required only for rebuilding, auditing or testing the inputs
+pandas>=2.1
+pyarrow>=14
+# Only when re-encoding AgentPEN-US from the original GTE model, use transformers==4.51.3 and safetensors.
