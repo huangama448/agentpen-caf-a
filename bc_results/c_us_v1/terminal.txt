@@ -1,0 +1,18 @@
+(14892, 3) ['CAF', 'A7', 'B2', 'B6', 'B7', 'A6']
+
+real	0m1.937s
+user	0m1.904s
+sys	0m0.377s
+写入 /workspace/scratch/3243896fe1e7/caf/bc_results/c_us_v1
+Matched archived means and tests: 10
+model      acc      mcc       f1  predicted_up_ratio
+   A6 0.493777 0.002944 0.426483            0.359052
+   A7 0.498008 0.006699 0.454608            0.402632
+   B2 0.494359 0.003809 0.428986            0.361424
+   B6 0.497292 0.013809 0.408519            0.334229
+   B7 0.502955 0.005833 0.515920            0.500873
+  CAF 0.500828 0.011221 0.463097            0.411496
+
+real	0m11.253s
+user	0m11.420s
+sys	0m0.421s

@@ -15,7 +15,7 @@ def paired(seed):
     for k in a:
         torch.testing.assert_close(a[k], b[k], rtol=0, atol=0)
 
-def main():
+def legacy():
     root = Path("results/C7/US")
     root.mkdir(exist_ok=True, parents=True)
     random_path = Path("results/RANDOM_C/US/complexity.parquet")
@@ -46,6 +46,16 @@ def main():
             folder = run(config, validation_only=True)
             folder.rename(out)
             print((out/"metrics.json").read_text(), flush=True)
+
+# Codex: keep the historical manifest check explicitly opt-in.
+def main():
+    import sys
+    if sys.argv[1:] == ["--legacy"]:
+        legacy()
+    else:
+        from scripts.c_pipeline import execute
+        execute(paired)
+
 
 if __name__ == "__main__":
     main()

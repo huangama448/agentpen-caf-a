@@ -1,0 +1,3 @@
+027fd7a6490c19cfcb403bb003444fd3e94dece1f948cadf022a1cd7eb865a37  bc_inputs/A_stage2_handoff.zip
+39f3f2cf4b9030df2b46e27085fbb1718ed9b8d57dbbc164f5d949c26f757485  bc_inputs/C_stage3_results.zip
+f65361ef18af4c1d16f04ccf87fd5ea6b1836480f2a16fe718b4cc0693bbb0e1  bc_inputs/US_calls.csv.gz

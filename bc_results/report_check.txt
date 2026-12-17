@@ -1,0 +1,4 @@
+frozen.json mismatches: [] extra configured keys: ['cache_batches', 'optimizer']
+reference/A_config.json mismatches: [] extra configured keys: ['cache_batches', 'optimizer']
+Verified local_report.table summary 7
+Verified local_report.table significance 10

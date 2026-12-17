@@ -1,0 +1,77 @@
+{
+  "synthetic_only": true,
+  "formal_results": false,
+  "device": "cpu",
+  "runs": [
+    {
+      "market": "US",
+      "model": "b2",
+      "folder": "/workspace/scratch/3243896fe1e7/caf/results/SMOKE_C_C01/runs/SMOKE_20261216T154206547148Z_US_b2_s0"
+    },
+    {
+      "market": "US",
+      "model": "b6",
+      "folder": "/workspace/scratch/3243896fe1e7/caf/results/SMOKE_C_C01/runs/SMOKE_20261216T154207692035Z_US_b6_s0"
+    },
+    {
+      "market": "US",
+      "model": "b7",
+      "folder": "/workspace/scratch/3243896fe1e7/caf/results/SMOKE_C_C01/runs/SMOKE_20261216T154207782105Z_US_b7_s0"
+    },
+    {
+      "market": "US",
+      "model": "caf",
+      "folder": "/workspace/scratch/3243896fe1e7/caf/results/SMOKE_C_C01/runs/SMOKE_20261216T154207864795Z_US_caf_s0"
+    },
+    {
+      "market": "US",
+      "model": "caf_b3",
+      "folder": "/workspace/scratch/3243896fe1e7/caf/results/SMOKE_C_C01/runs/SMOKE_20261216T154207942449Z_US_caf_b3_s0"
+    },
+    {
+      "market": "US",
+      "model": "a6",
+      "folder": "/workspace/scratch/3243896fe1e7/caf/results/SMOKE_C_C01/runs/SMOKE_20261216T154208019549Z_US_a6_s0"
+    },
+    {
+      "market": "US",
+      "model": "a7_rho0",
+      "folder": "/workspace/scratch/3243896fe1e7/caf/results/SMOKE_C_C01/runs/SMOKE_20261216T154208099713Z_US_a7_rho0_s0"
+    },
+    {
+      "market": "CN",
+      "model": "b2",
+      "folder": "/workspace/scratch/3243896fe1e7/caf/results/SMOKE_C_C01/runs/SMOKE_20261216T154208201696Z_CN_b2_s0"
+    },
+    {
+      "market": "CN",
+      "model": "b6",
+      "folder": "/workspace/scratch/3243896fe1e7/caf/results/SMOKE_C_C01/runs/SMOKE_20261216T154208297915Z_CN_b6_s0"
+    },
+    {
+      "market": "CN",
+      "model": "b7",
+      "folder": "/workspace/scratch/3243896fe1e7/caf/results/SMOKE_C_C01/runs/SMOKE_20261216T154208368149Z_CN_b7_s0"
+    },
+    {
+      "market": "CN",
+      "model": "caf",
+      "folder": "/workspace/scratch/3243896fe1e7/caf/results/SMOKE_C_C01/runs/SMOKE_20261216T154208447792Z_CN_caf_s0"
+    },
+    {
+      "market": "CN",
+      "model": "caf_b3",
+      "folder": "/workspace/scratch/3243896fe1e7/caf/results/SMOKE_C_C01/runs/SMOKE_20261216T154208524866Z_CN_caf_b3_s0"
+    },
+    {
+      "market": "CN",
+      "model": "a6",
+      "folder": "/workspace/scratch/3243896fe1e7/caf/results/SMOKE_C_C01/runs/SMOKE_20261216T154208597600Z_CN_a6_s0"
+    },
+    {
+      "market": "CN",
+      "model": "a7_rho0",
+      "folder": "/workspace/scratch/3243896fe1e7/caf/results/SMOKE_C_C01/runs/SMOKE_20261216T154208682992Z_CN_a7_rho0_s0"
+    }
+  ]
+}

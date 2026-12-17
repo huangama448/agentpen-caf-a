@@ -40,7 +40,7 @@ def validate_samples(samples, headlines):
 class MarketData:
     def __init__(self, directory, sample_file="samples.parquet", use_news=True,
                  use_complexity=False, complexity_file="complexity.parquet", shuffle_complexity=False,
-                 seed=2026, smoke=False):
+                 seed=2026, smoke=False, exclude_test=False):
         self.directory = Path(directory)
         if not smoke and (self.directory / "SYNTHETIC_ONLY.json").exists():
             raise ValueError("Synthetic fixture workspace is forbidden for formal experiments")
@@ -48,7 +48,9 @@ class MarketData:
             raise ValueError("Temporary samples require --smoke")
         self.headlines = pd.read_parquet(self.directory / "headlines.parquet")
         validate_headlines(self.headlines)
-        self.samples = pd.read_parquet(self.directory / sample_file)
+        # Codex: filter validation-only cohorts before materializing windows.
+        filters = [("split", "in", ["train", "val"])] if exclude_test else None
+        self.samples = pd.read_parquet(self.directory / sample_file, filters=filters)
         validate_samples(self.samples, self.headlines)
         self.embedding = self.complexity = self.direction = None
         self.hid_index = pd.Index(self.headlines.hid)

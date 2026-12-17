@@ -1,3 +1,74 @@
+# C 本轮交接 · 2026-12-16
+
+基线为 c/caf 的 99e420aeda38225490332f93c166561e4ae2fd3a，源码按该提交归档取得。bc_results/c_commit.txt 记录基线。提交后请用 `git rev-parse HEAD` 给 B 新提交号。分支建议 c/rebuild-training，保留 A、B 的独立工作目录。
+
+## 已交付
+
+- 给 A 和合稿人看 [复核结果及正文](bc_results/C_review.md)。18 份美股测试预测、A 正式窗口、B 调用表均从真实 Release 读取。核对过压缩包哈希。调用表来自 b-budget-evidence-v1，内部信号版本 b-complexity-v2。
+- 给 B 看 [全量计划](bc_results/full_plan.json)、[C7 计划](bc_results/c7_plan.json) 和 [测试日志](bc_results/synthetic/pytest.txt)。历史参数逐项比对、含原 B4 汇总的 7 行结果及 10 项检验复核见 [记录](bc_results/report_check.txt)。B4 旧汇总仅用于检查历史报告。
+- Python 3.12.16、Linux CPU、Torch 2.6.0+cpu、PyArrow 19.0.1、pytest 9.2.0，pip check 通过。实际包版本见 bc_results/c_requirements.txt，包含环境其他依赖，安装请用下方精简命令。最终历史检查、主比较、覆盖分析分别耗时 1.94、11.25、4.70 秒，均使用已下载资产。全仓 89 通过、2 跳过，用时 26.34 秒。两项需真实 CMIN。合成 CPU 检查包括两市场 14 次冒烟、子集和全量队列、残缺权重重跑与三种子报告，全部仅用于程序验证。
+- 尚缺 A 本轮两市场真实子集、正式清单、B 对应复杂度和 rho0。真实 GTE、抽查余弦、真实 C7 与正式训练尚未执行，当前环境无 NVIDIA GPU。B4 缺失只影响 B4 汇总。未做可选固定权重 P0、CN 测试或重复 StockNet 训练。真实耗时和新指标待实测。
+
+## 在项目根目录运行
+
+使用 Python 3.12 虚拟环境。CPU 安装示例如下，GPU 单独建环境，把第一行改成 `python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu128`，先确认驱动支持。依赖文件保留课程指定的 Arrow 19.0.0，复现此次实测可在安装后升级至 19.0.1。
+
+```bash
+python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements_C.txt
+python -m pip check
+python -m pytest -q
+python scripts/smoke_c.py --device cpu --work-dir results/SMOKE_C_NEW
+python scripts/stock_review.py check
+python scripts/stock_review.py compare c_us_v2
+python scripts/stock_review.py coverage c_exposure_v2
+python -m scripts.check_c_archive
+```
+
+复核脚本按需下载约 300 MB，网络超时时按 bc_results/input_sha256.txt 文件名放到 bc_inputs/。避免使用 python -O。每次复核改用新目录名。历史 C7 原流程用 `python -m scripts.run_c7 --legacy`，依赖旧清单及旧数据，勿用于本轮。
+
+## A、B 交接格式
+
+以下为 C 侧约定的适配格式，待两位确认。若上游使用不同字段，先按上游清单映射，勿自行猜测样本版本。将 A 的 delivery/course_subset/artifacts_subset 复制到项目根目录，把配套 manifest.json 放到 artifacts_subset 内。全量改为 artifacts。每市场 US、CN 各一目录，有 headlines.parquet 和后续正式 samples.parquet、samples_b3.parquet、samples_b5.parquet。B 放入同批 complexity.parquet 和 complexity_rho0.parquet，保留原始来源清单。根据各自发布清单先核验传输文件，程序另记输入哈希。不能使用临时窗口。
+
+A 清单顶层含 scope、version 和 markets。markets 的 US 与 CN 对象均需 headline_hid_text_sha256（scripts.encode_gte.headline_fingerprint），正式训练还需 counts（按 split 的行数）及 sha256（键为三份窗口文件名）。第一批拿到标题即可计算向量。
+
+```bash
+python -m scripts.rebuild_c --scope subset --run results/subset_C01 --stage gte --device cuda
+```
+
+模型固定为 [US gte-large](https://huggingface.co/thenlper/gte-large/tree/4bef63f39fcc5e2d6b0aae83089f307af4970164) 和 [CN gte-large-zh](https://huggingface.co/thenlper/gte-large-zh/tree/64c364e579de308104a9b2c170ca009502f4f545)。联网或准备相同 revision 缓存。有效 token 均值池化、L2 归一化、512 token、batch 32、FP16 存储。CPU 权重使用 FP32。逐块范数误差不超过 0.002，每市场最多 5 条 FP32 独立重算，余弦至少 0.999，记录最大绝对差。给 A 交各市场 emb/ 下 gte.npy、hid_index.json、gte_meta.json 及运行根目录的 gte_manifest.json。历史规模两市场矩阵约 4.12 GB，另留模型、索引、检查点和日志空间，建议至少 20 GB 空闲，实际按规模调整。CMIN 代码许可见 docs/CMIN_LICENSE.txt，模型和新闻分别遵循对应模型卡、原始来源及 A 交付许可。Git 中不附正文、模型或向量。
+
+可选 incoming/B4/ 放 B4_US.json、B4_CN.json 和 manifest.json。清单 scope、version 同 A，markets 中各市场给出 samples_sha256、sha256（B4 JSON）、counts（各划分 n）。如有逐窗预测，另附 B4_US_val.csv 等，至少 sid、y、prediction 或 pred，清单 predictions 按划分列 CSV 哈希。只读 B4_val、允许的 B4_test，无法验证则标记缺失，不参与配对。
+
+## B 的一条复验命令
+
+```bash
+python -m scripts.rebuild_c --scope subset --run results/subset_C01 --device cuda
+```
+
+若已完成第一批，可加 `--stage train`。仅 CPU 可用时将设备改为 cpu。新输入或更换设备请分开运行目录。先做 US C7，再做种子 0 的 B2 与 CAF、核对逐行预测后扩展为两市场六组。已验证的运行可复用。随机对照在 C7/random/US，带 SYNTHETIC_ONLY.json。配置在 configs/c_main.json，Adam、辅助任务 0.5、按验证 MCC 选模。全量先看计划，确认真实数据后再按需执行第二条。
+
+```bash
+python -m scripts.run_local_queue --scope full --artifact-root artifacts --output-root results/full/main --c7-root results/full/C7 --dry-run
+python -m scripts.rebuild_c --scope full --run results/full --device cuda
+```
+
+全量另有 6 次 C7；主队列 US 24 次、CN 18 次。CN 始终只用训练和验证窗口。US 仅全量六组输出测试。B4 不占训练种子。复验时查看 terminal_*.txt、main/active.json、每个训练目录的 receipt.json（含大文件哈希）、main/report_*/status.json 和 US_val、CN_val、适用的 US_test 表。B4 迟到时单独运行下列命令。
+
+```bash
+python scripts/prepare_b4_reference.py --scope subset --input incoming/B4 --artifact-root artifacts_subset --output results/subset_C01/main/reference
+python -m scripts.local_report --scope subset --root results/subset_C01/main --artifact-root artifacts_subset --seeds 0
+```
+
+## 课程 AI 使用记录
+
+Codex 基于任务书附录与既有实现完成脚本、补丁、CPU 测试和历史复算。案例为续跑时删除合成运行的 best.pt，保留 metrics.json，test_integration 确认仅残缺任务另建目录。未采纳仅检查指标文件即跳过的旧做法。报告未采用按显著性筛选组合的做法，同时披露覆盖组负差与投票正差。成员 C 请在实际人工核验后据实补充个人贡献及逐项修改记录，本次未代填。
+
+---
+
+# 旧版工作记录（以下命令与状态仅供历史追溯）
+
 # 成员 C：训练评测、接口、向量与 CAF
 
 ## C-1 至 C-4 已完成（2026-12-12）

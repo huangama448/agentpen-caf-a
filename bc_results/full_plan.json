@@ -1,0 +1,393 @@
+{
+  "scope": "full",
+  "config": {
+    "optimizer": "Adam",
+    "learning_rate": 0.0001,
+    "weight_decay": 1e-05,
+    "batch_size": 512,
+    "epochs": 60,
+    "patience": 10,
+    "precision": "float32",
+    "lookback": 5,
+    "max_headlines": 10,
+    "selection_metric": "mcc",
+    "auxiliary_daily_direction_weight": 0.5,
+    "embedding_dim": 1024,
+    "hidden_dim": 128,
+    "num_heads": 4,
+    "attention_dropout": 0.1,
+    "classifier_dropout": 0.2,
+    "num_workers": 0,
+    "cache_batches": true
+  },
+  "differences": {},
+  "artifact_root": "artifacts",
+  "inputs": [
+    "manifest.json",
+    "headlines.parquet",
+    "samples.parquet",
+    "samples_b3.parquet",
+    "samples_b5.parquet",
+    "emb/",
+    "complexity.parquet",
+    "complexity_rho0.parquet"
+  ],
+  "manifest": "results/full/C7/gte_manifest.json",
+  "c7_match": null,
+  "jobs": [
+    {
+      "market": "US",
+      "model": "B2",
+      "seed": 0,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "B2",
+      "seed": 1,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "B2",
+      "seed": 2,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "CAF",
+      "seed": 0,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "CAF",
+      "seed": 1,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "CAF",
+      "seed": 2,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "B6",
+      "seed": 0,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "B6",
+      "seed": 1,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "B6",
+      "seed": 2,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "B7",
+      "seed": 0,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "B7",
+      "seed": 1,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "B7",
+      "seed": 2,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "A6",
+      "seed": 0,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "A6",
+      "seed": 1,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "A6",
+      "seed": 2,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "A7",
+      "seed": 0,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "A7",
+      "seed": 1,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "A7",
+      "seed": 2,
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "B1",
+      "seed": 0,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "B1",
+      "seed": 1,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "B1",
+      "seed": 2,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "Zero",
+      "seed": 0,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "Zero",
+      "seed": 1,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "US",
+      "model": "Zero",
+      "seed": 2,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "B2",
+      "seed": 0,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "B2",
+      "seed": 1,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "B2",
+      "seed": 2,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "CAF",
+      "seed": 0,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "CAF",
+      "seed": 1,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "CAF",
+      "seed": 2,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "B6",
+      "seed": 0,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "B6",
+      "seed": 1,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "B6",
+      "seed": 2,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "B7",
+      "seed": 0,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "B7",
+      "seed": 1,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "B7",
+      "seed": 2,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "A6",
+      "seed": 0,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "A6",
+      "seed": 1,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "A6",
+      "seed": 2,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "A7",
+      "seed": 0,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "A7",
+      "seed": 1,
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "market": "CN",
+      "model": "A7",
+      "seed": 2,
+      "splits": [
+        "val"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+写入 /workspace/scratch/3243896fe1e7/caf/bc_results/c_exposure_v1
+
+real	0m4.695s
+user	0m4.194s
+sys	0m0.831s

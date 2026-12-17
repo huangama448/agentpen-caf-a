@@ -1,0 +1,12 @@
+{
+  "command": [
+    "scripts/stock_review.py",
+    "coverage",
+    "c_exposure_v1",
+    "bc_inputs/US_calls.csv.gz"
+  ],
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "pandas": "2.2.3",
+  "numpy": "2.1.3",
+  "script_sha256": "dbc2d50224ac465b3bc3f4a799d0edc65f7b1075f282870b918be0e643c79825"
+}

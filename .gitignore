@@ -23,3 +23,7 @@ report/*.out
 report/*.pdf
 /01_AgentPEN_JMLR_2026.pdf
 /研究方案_AgentPEN复杂度感知融合_详细版.md
+
+/bc_inputs/
+/artifacts_subset/
+/incoming/

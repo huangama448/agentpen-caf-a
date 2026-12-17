@@ -1,77 +1,143 @@
-"""Audit independent seeds, SID-paired tests, and export attention for diagnostic 5."""
-import json,sys
+# Codex 辅助编写，校验当前计划并按市场、划分和种子输出。人工复核见 README_C。
+import argparse
+import time
 from pathlib import Path
-import numpy as np
 import pandas as pd
-from eval.metrics import binary_metrics, compare_predictions, majority_vote
+from scripts.c_pipeline import (
+    MAIN,
+    TEXT,
+    read,
+    sha,
+    atomic_json,
+    require,
+    preflight,
+    code_hash,
+    validate_run,
+    aligned,
+)
+from eval.metrics import predictions_metrics, majority_vote, compare_predictions
 
-root=Path("results/C_local")
-def read(p):
-    return json.loads(p.read_text(encoding="utf-8-sig"))
 
-def collect(market,split,names):
-    data={}
-    rows=[]
-    out=root/(market+"_"+split)
-    out.mkdir(exist_ok=True)
-    for name in names:
-        frames=[]
-        for seed in range(3):
-            d=root/market/f"{name}_{seed}"
-            m=read(d/"metrics.json")
-            meta=read(d/"meta.json")
-            assert meta["gpu"] and meta["config"]["seed"]==seed
-            if market=="CN": assert set(m["splits"])=={"val"} and not list(d.glob("test*"))
-            frame=pd.read_csv(d/f"{split}_predictions.csv")
-            assert frame.sid.is_unique
-            scores=binary_metrics(frame.y,frame[["p_down","p_up"]].values)
-            assert (frame.prediction.values==frame[["p_down","p_up"]].values.argmax(1)).all()
-            assert all(m["splits"][split][k]==v for k,v in scores.items())
-            assert len(frame)==(28447 if market=="CN" else 10014 if split=="val" else 14892)
-            frames.append(frame)
-            rows.append(dict(model=name,seed=seed,best_epoch=m["best_epoch"],**scores))
-        data[name]=(frames[0],majority_vote(frames))
-    df=pd.DataFrame(rows)
-    df.to_csv(out/"seeds.csv",index=False)
-    s=df.groupby("model")[["acc","mcc","f1","predicted_up_ratio"]].agg(["mean","std"])
-    s.columns=["_".join(c) for c in s.columns]
-    if "CAF" in names:
-        b=read(root/"reference"/f"B4_{market}_{split}.json")
-        assert b["n"]==len(frames[0])
-        s.loc["B4",["acc_mean","mcc_mean","f1_mean","predicted_up_ratio_mean"]]=[b[k] for k in ("acc","mcc","f1","up_ratio")]
-    s.to_csv(out/"summary.csv")
-    print(market,split,s.to_string(),flush=True)
-    tests=[]
-    pairs=[("B1","B2"),("Zero","B2")] if "Zero" in names else []
-    if "CAF" in names:
-        pairs.extend((k,"CAF") for k in ["B2","B6","B7","A6","A7"])
-    for base,candidate in pairs:
-        for i,method in enumerate(["seed0","vote"]):
-            tests.append(dict(baseline=base,candidate=candidate,method=method,
-                              **compare_predictions(data[base][i],data[candidate][i])))
-    pd.DataFrame(tests).to_csv(out/"significance.csv",index=False)
-    if "CAF" in names:
-        for model in ["B2","CAF"]:
-            parts=[]
-            for seed in range(3):
-                path=root/market/f"{model}_{seed}"/f"{split}_attention.jsonl"
-                records=[]
-                with path.open(encoding="utf8") as stream:
-                    for line in stream:
-                        r=json.loads(line)
-                        assert abs(sum(r["attention"])-float(any(r["mask"])))<1e-5
-                        records.append(r["sid"])
-                        parts.extend((h,a) for h,a,v in zip(r["hids"],r["attention"],r["mask"]) if v)
-                assert records==data[model][0].sid.tolist()
-            attn=pd.DataFrame(parts,columns=["hid","attn"]).groupby("hid",as_index=False).mean()
-            assert attn.attn.between(0,1).all()
-            attn.to_parquet(out/f"attn_{model}_{market}.parquet",index=False)
+def table(dest, frames, b4):
+    dest.mkdir(parents=True)
+    metrics = ["acc", "mcc", "f1", "predicted_up_ratio"]
+    seeds, summary, tests = [], [], []
+    paired = {}
+    for model, group in frames.items():
+        values = []
+        for seed, x in sorted(group.items()):
+            score = predictions_metrics(x.y, x.prediction)
+            values.append(score)
+            seeds.append(dict(model=model, seed=seed, **score))
+        df = pd.DataFrame(values)
+        row = dict(
+            model=model, n=score["samples"], seeds=len(values), degenerate=df.degenerate_warning.any()
+        )
+        for k in metrics:
+            row[k + "_mean"] = df[k].mean()
+            if len(values) > 1:
+                row[k + "_std"] = df[k].std()
+        summary.append(row)
+        if 0 in group:
+            paired.setdefault("seed0", {})[model] = group[0]
+        if set(group) == {0, 1, 2}:
+            x = majority_vote(list(group.values()))
+            paired.setdefault("vote", {})[model] = x
+            seeds.append(dict(model=model, seed="vote", **predictions_metrics(x.y, x.prediction)))
+    if b4:
+        summary.append(
+            dict(
+                model="B4",
+                seeds=0,
+                n=b4["n"],
+                acc_mean=b4["acc"],
+                mcc_mean=b4["mcc"],
+                f1_mean=b4["f1"],
+                predicted_up_ratio_mean=b4["up_ratio"],
+                source=b4["mode"],
+                degenerate=not 0.15 <= b4["up_ratio"] <= 0.85,
+            )
+        )
+    for method, g in paired.items():
+        for candidate, refs in [("CAF", ["B2", "B6", "B7", "A6", "A7"]), ("B2", TEXT)]:
+            for ref in refs:
+                if ref in g and candidate in g:
+                    tests.append(
+                        dict(
+                            baseline=ref,
+                            candidate=candidate,
+                            method=method,
+                            **compare_predictions(g[ref], g[candidate])
+                        )
+                    )
+    for name, rows in [("seeds", seeds), ("summary", summary), ("significance", tests)]:
+        if rows:
+            pd.DataFrame(rows).to_csv(dest / (name + ".csv"), index=False)
 
-if __name__=="__main__":
-    main=["B2","B6","B7","CAF","A6","A7"]
-    if "controls" in sys.argv:
-        collect("US","val",["B1","Zero","B2"])
-    else:
-        collect("US","val",["B1","Zero"]+main)
-        collect("US","test",main)
-        collect("CN","val",main)
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--scope", choices=["subset", "full"], required=True)
+    p.add_argument("--root", type=Path, required=True)
+    p.add_argument("--artifact-root", type=Path, required=True)
+    p.add_argument("--seeds", nargs="+", type=int)
+    p.add_argument("--models", nargs="+", choices=MAIN + TEXT)
+    a = p.parse_args()
+    state = read(a.root / "active.json")
+    require(
+        state["scope"] == a.scope and not state["c7"] and state["code"] == code_hash(), "plan identity"
+    )
+    out = a.root / ("report_" + str(time.time_ns()))
+    out.mkdir()
+    status = dict(scope=a.scope, missing=[], B4={}, runs=state["runs"])
+    for m in ("US", "CN"):
+        groups = {}
+        base = None
+        for i, j in enumerate(state["jobs"]):
+            if (
+                j["market"] != m
+                or (a.seeds and j["seed"] not in a.seeds)
+                or (a.models and j["model"] not in a.models)
+            ):
+                continue
+            if str(i) not in state["runs"]:
+                status["missing"].append(j)
+                continue
+            if base is None:
+                data, base = preflight(a.artifact_root, m, a.scope, state["gte"], False)
+            folder = a.root / state["runs"][str(i)]
+            rec = read(folder / "receipt.json")
+            key = dict(
+                job=j,
+                inputs=data,
+                c7=False,
+                **{k: state[k] for k in ("scope", "config", "device", "code")}
+            )
+            require(rec["key"] == key and rec["files"] == validate_run(folder, j, base), "stale result")
+            for s in j["splits"]:
+                x = pd.read_csv(folder / (s + "_predictions.csv"), dtype={"ticker": str, "T": str})
+                groups.setdefault(s, {}).setdefault(j["model"], {})[j["seed"]] = aligned(x, base, s)
+        for s, frames in groups.items():
+            name = m + "_" + s
+            path = a.root / "reference" / ("B4_" + name + ".json")
+            try:
+                require(read(path.parent / "status.json")[path.name] == sha(path), "B4 unverified")
+                b = read(path)
+                require(
+                    (b["market"], b["split"], b["scope"], b["version"])
+                    == (m, s, a.scope, data["version"])
+                    and b["samples_sha256"] == sha(a.artifact_root / m / "samples.parquet"),
+                    "B4 batch",
+                )
+                status["B4"][name] = b["mode"]
+            except (OSError, KeyError, ValueError, TypeError) as e:
+                b = None
+                status["B4"][name] = "not included: " + str(e)
+            table(out / name, frames, b)
+    atomic_json(out / "status.json", status)
+    print(out, status)
+    require(status["B4"] and not status["missing"], "incomplete plan, see status.json")
+
+
+if __name__ == "__main__":
+    main()
