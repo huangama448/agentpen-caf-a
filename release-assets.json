@@ -46,5 +46,13 @@
   "sample-rules-and-indices.zip": {
     "sha256": "497222951db8426b1ef98b3361696f8e3994f4f9a1c6a8d6fa6b39553da31dd5",
     "bytes": 110639
+  },
+  "legacy-v2-CMIN-CN.npz": {
+    "sha256": "4be029883595ac0eaa38d221ddc75af168ce2f6eace7b55cda87b5170482fc7a",
+    "bytes": 82299842
+  },
+  "legacy-v2-CMIN-US.npz": {
+    "sha256": "f4d3bf2885ae64affe1e656e6d8eff6bb27b0582f6aebaa0864456366cfd4a26",
+    "bytes": 63602320
   }
 }

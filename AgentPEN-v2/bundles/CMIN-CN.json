@@ -1,0 +1,34 @@
+{
+  "dataset": "CMIN-CN",
+  "matched": 5385,
+  "split_counts": [
+    3506,
+    894,
+    985
+  ],
+  "short": 0,
+  "cutoff": "T inclusive, daily",
+  "after_t": 0,
+  "earlier_than_window": 19234,
+  "total_slots": 52871,
+  "cross_source": 10111,
+  "empty": 3,
+  "selected_unique": 39884,
+  "source_gte": {
+    "model": "thenlper/gte-large-zh",
+    "requested_revision": "main",
+    "resolved_revision": "64c364e579de308104a9b2c170ca009502f4f545",
+    "pooling": "attention-mask mean pooling then L2",
+    "max_length": 512,
+    "torch_version": "2.7.1+cu128",
+    "model_dtype": "float16",
+    "headline_hid_text_sha256": "805a002684e46ef0cb7bf43923c768564508777e22283de24ec19acc0130e866",
+    "rows": 1340717,
+    "dimension": 1024,
+    "dtype": "float16"
+  },
+  "price_source": "49fdbd8bacc534dba604323310b5f663667016205164512cf27c0425331d3310",
+  "annotations": "070c9a3b21a7f0092a7bddaced6868f024ec1da909f939dcdd9e7cad2ec0b767",
+  "keys_sha256": "b7144592de75d6da401016b718634dc6d991ed71d0a5d830b3be4038f4be74a1",
+  "data_sha256": "4be029883595ac0eaa38d221ddc75af168ce2f6eace7b55cda87b5170482fc7a"
+}

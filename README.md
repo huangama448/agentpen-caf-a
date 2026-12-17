@@ -70,6 +70,39 @@ RAW="$PWD/split_rules/daily" python split_rules/rebuild.py
 
 如需重新计算标题特征，CMIN 的原文从 [A 的标题与行情](https://github.com/huangama448/agentpen-caf-a/releases/tag/a-data-company-v2) 读取。配合 [B 的标注](https://github.com/huangama448/agentpen-caf-a/releases/tag/b-complexity-v2)、[C 的完整向量](https://github.com/huangama448/agentpen-caf-a/releases/tag/c-stage1-gte-v1) 使用。两个 CMIN 市场分别按 hid 核查源股票和文件日。AgentPEN-US 用 [独立新闻源](https://github.com/Shuqi-li/AgentPEN-US/tree/56dfd1ecc714ff903c7d6c4fc472e0a846be55cd) 与 [Qwen 脚本](qwen_agentpen)。该市场没有现成的 CMIN 复杂度表。
 
+### C 需要解析标题时
+
+直接运行基线不需要此步。为计算语言特征，根目录新增的 [prepare_c_titles.py](prepare_c_titles.py) 能从原始 ZIP 恢复 Joint **实际选中的标题**，无需重新打分。它会核对每个槽位的来源股票、文件日和标题 ID，再对排序后的 ID、股票、日期和文本计算 [SHA-256](headline-identities.json)。省略 `--out` 时只校验。示例中的 local-inputs 目录已被 Git 忽略，已有文件不会被覆盖。
+
+在仓库根目录先创建目录并设置 A，再按需执行任意一组。前两组对应 CMIN，第三组对应原始 AgentPEN-US。三个 ZIP 保持压缩状态即可。
+
+```bash
+mkdir -p local-inputs
+A=https://github.com/huangama448/agentpen-caf-a/releases/download/a-data-company-v2
+
+curl -fL "$A/A_prepare_US_company_v2.zip" -o local-inputs/us.zip
+python prepare_c_titles.py CMIN-US local-inputs/us.zip --out local-inputs/CMIN-US.parquet
+
+curl -fL "$A/A_prepare_CN_company_v2.zip" -o local-inputs/cn.zip
+python prepare_c_titles.py CMIN-CN local-inputs/cn.zip --out local-inputs/CMIN-CN.parquet
+
+curl -fL https://codeload.github.com/Shuqi-li/AgentPEN-US/zip/56dfd1ecc714ff903c7d6c4fc472e0a846be55cd -o local-inputs/ap.zip
+python prepare_c_titles.py AgentPEN-US local-inputs/ap.zip --out local-inputs/AgentPEN-US.parquet
+```
+
+每份输出只含 `hid,ticker,date,text`，没有预测标签。CMIN-US、CMIN-CN、AgentPEN-US 分别有 26,049、33,872、20,921 个唯一 hid。按 hid 完成解析后，用对应市场的选中表恢复所有样本位置。以下示例只做对齐，不包含复杂度模型。
+
+```python
+import pandas as pd
+
+ds = "CMIN-US"
+slots = pd.read_parquet(f"AgentPEN-Joint/data/{ds}_chosen.parquet")
+titles = pd.read_parquet(f"local-inputs/{ds}.parquet")
+joined = slots.merge(titles, how="left", on="hid", validate="many_to_one")
+assert len(joined) == len(slots) and joined.text.notna().all()
+assert not joined.duplicated(["sample", "slot"]).any()
+```
+
 ## 复算和新实验
 
 在 `AgentPEN-Joint` 目录下执行。以下两个代码块互相独立。第一个需要 `--checkpoints`，复制结果目录后再重放，避免改写原始表。
@@ -85,6 +118,18 @@ python evidence.py fresh_replay
 python -u experiment.py fresh --threads 1 > fresh.log
 python evidence.py fresh
 python probes.py fresh
+```
+
+## 旧版自动测试
+
+如要继续维护历史代码，v2 的两项数据测试还需要约 146 MB 的**旧诊断输入**。该选项单独使用，不会改变 Joint 的训练数据。初版测试、样本对齐检查、v2 测试各自从对应目录启动，以免同名模块串用。
+
+```bash
+python -m pip install pytest
+python fetch_joint.py --legacy-v2
+(cd AgentPEN && python -m pytest -q tests)
+python stage2/test_alignment.py
+(cd AgentPEN-v2 && python -m pytest -q test_agentpen.py)
 ```
 
 ## 版本与来源

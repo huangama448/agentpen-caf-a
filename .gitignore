@@ -28,3 +28,4 @@ __pycache__/
 /qwen_agentpen/code/complexity/
 *.log
 !AgentPEN-Joint/**/epochs.log
+/local-inputs/

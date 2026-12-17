@@ -1,0 +1,33 @@
+{
+  "dataset": "CMIN-CN",
+  "keys_sha256": "b7144592de75d6da401016b718634dc6d991ed71d0a5d830b3be4038f4be74a1",
+  "price_sha256": "49fdbd8bacc534dba604323310b5f663667016205164512cf27c0425331d3310",
+  "matched": 5385,
+  "tickers": 288,
+  "boundaries_kept": 27,
+  "zero_left_padded": [],
+  "split_by": "T",
+  "split": {
+    "dev": {
+      "size": 894,
+      "sum": 399
+    },
+    "test": {
+      "size": 985,
+      "sum": 485
+    },
+    "train": {
+      "size": 3506,
+      "sum": 1732
+    }
+  },
+  "mode": "full",
+  "gte": "thenlper/gte-large-zh",
+  "gte_revision": "64c364e579de308104a9b2c170ca009502f4f545",
+  "selected_unique": 41417,
+  "headline_rows": 1340717,
+  "empty": 7,
+  "relevance_sha256": "070c9a3b21a7f0092a7bddaced6868f024ec1da909f939dcdd9e7cad2ec0b767",
+  "data_hash": "805a002684e46ef0cb7bf43923c768564508777e22283de24ec19acc0130e866",
+  "bundle_sha256": "e5615838784e4bf4cdd503cfd2b776ecafafe62ee90867816d1a2e639419cd3d"
+}

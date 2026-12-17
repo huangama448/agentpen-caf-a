@@ -1,0 +1,34 @@
+{
+  "dataset": "CMIN-US",
+  "matched": 7080,
+  "split_counts": [
+    5633,
+    638,
+    809
+  ],
+  "short": 6,
+  "cutoff": "T inclusive, daily",
+  "after_t": 0,
+  "earlier_than_window": 25752,
+  "total_slots": 70736,
+  "cross_source": 17700,
+  "empty": 0,
+  "selected_unique": 30660,
+  "source_gte": {
+    "model": "thenlper/gte-large",
+    "requested_revision": "main",
+    "resolved_revision": "4bef63f39fcc5e2d6b0aae83089f307af4970164",
+    "pooling": "attention-mask mean pooling then L2",
+    "max_length": 512,
+    "torch_version": "2.7.1+cu128",
+    "model_dtype": "float16",
+    "headline_hid_text_sha256": "a8fd260225d3c307398d8e0204363cc1214be49e9283dc35953c08019b1fb9a1",
+    "rows": 670123,
+    "dimension": 1024,
+    "dtype": "float16"
+  },
+  "price_source": "f9b1595bd2b1bf69a596661adac2262ec5c80afafe53ccceca40613d9d11e409",
+  "annotations": "681349e0313c11b4e7acda2ace5409baf44a8985d886f1df73bc301ce786fbfa",
+  "keys_sha256": "27bb63ca06f5357636d8a359b4ef0e8c417b4f4714b6abcc65a02f907ed1ff6c",
+  "data_sha256": "f4d3bf2885ae64affe1e656e6d8eff6bb27b0582f6aebaa0864456366cfd4a26"
+}
